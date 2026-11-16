@@ -520,6 +520,7 @@ internal fun OptionChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
+    secondary: String? = null,
 ) {
     Chip(
         onClick = onClick,
@@ -530,6 +531,11 @@ internal fun OptionChip(
             ChipDefaults.secondaryChipColors()
         },
         label = { Text(text = label, maxLines = 1) },
+        secondaryLabel = if (secondary != null) {
+            { Text(text = secondary, maxLines = 1) }
+        } else {
+            null
+        },
     )
 }
 

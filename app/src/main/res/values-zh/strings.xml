@@ -229,4 +229,22 @@
     <string name="compass_off_sr">天文罗盘关</string>
     <string name="compass_on_sr">天文罗盘开：北红、南白</string>
     <string name="editor_compass_note">北红、南白，仅在屏幕活动时。只要太阳或月亮标记能为表盘定向，刻度就是尖的</string>
+
+    <!-- Mars: location and relay orbiters. -->
+    <string name="style_rover_name">地点</string>
+    <string name="style_rover_desc">表盘所守的火星日与时钟属于哪个地点</string>
+    <string name="rover_perseverance_sr">耶泽罗陨击坑，毅力号</string>
+    <string name="rover_curiosity_sr">盖尔陨击坑，好奇号</string>
+    <string name="style_relay_mro_name">MRO 中继</string>
+    <string name="style_relay_odyssey_name">奥德赛中继</string>
+    <string name="style_relay_mex_name">火星快车中继</string>
+    <string name="style_relay_tgo_name">TGO 中继</string>
+    <string name="style_relay_desc">计入中继窗口线</string>
+    <string name="relay_off">关</string>
+    <string name="relay_on">开</string>
+    <string name="relay_off_sr">不计入中继窗口</string>
+    <string name="relay_on_sr">计入中继窗口</string>
+    <string name="editor_section_rover">地点</string>
+    <string name="editor_rover_rationale">表盘、昼间带与通信窗口都跟随所选地点：其火星车的火星日与时钟。</string>
+    <string name="editor_relays_rationale">外圈线依据 JPL 星历显示每颗启用的轨道器何时飞过火星车上空：是过顶，而非排定的通信时段。</string>
 </resources>

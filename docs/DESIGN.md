@@ -979,6 +979,88 @@ at a readable size, which is where release notes have always belonged. `RELEASE 
 whole thing off, and a stored finding is re-tested against the build that reads it — without that,
 a watch updated by hand went on advertising the version it had just replaced.
 
+### The Mars face (MFD-24-Mars)
+
+A second product flavor on the same tree — `com.avdesign.mfd24.mars`, its own app beside the
+Earth one — that fixes the render path's `PlanetMode` to Mars and gives every Earth-only
+mechanism a Martian answer. `BuildConfig.WORLD` says which world a build is, and the editor and
+the schema decide their halves from it at compile time.
+
+**The location is a crater, and the dial runs its mean solar time.** `astro/MarsSolarTime`
+implements the Allison & McEwen (2000) chain, the Mars24 algorithm: mean anomaly, the seven-term
+perturbation series with the periods as the NASA GISS page prints them, equation of centre, Ls,
+and an equation of time that Mars's eccentricity swings through ±50 minutes. TT − UTC comes from
+the leap-second table, as Mars24's step A-4 does — a constant 69.184 s was right for today and
+five seconds wrong for the 2004 worked example, which is how it was found. Both of NASA's worked
+examples are tests. The editor offers `JEZERO` and `GALE`, each chip naming its rover on a second
+line; the crater's coordinates (compile-time constants in `astro/Rovers`) set the meridian, and its
+longitude, expressed in Mars milliseconds, is the dial's frame-of-reference offset.
+
+**The readout says which place and which season.** The third row is `SOL 2041`, the mission sol
+counted from the rover's own landing — operators plan in the number their rover counts, not the
+global Mars Sol Date. The fourth is the crater and Ls, `JEZERO LS22`: the season is what says
+dust-storm or winter at a glance, and the Mars year turns over too slowly to earn a place on the
+dial. There is no MTC row: the hour hand *is* the crater's clock, and a second Mars time under the
+dial would restate it.
+
+**A crater switch is a gear train of four wheels over 3.2 seconds.** The same `DialTransition`
+that carries an Earth zone change eases the offset the short way round the **sol** (its
+`dayMillis` is the sol on Mars), and each part reads it through `offsetAt(delay)`: the hands and
+the duty arc at once, the direct-to-Earth line 200 ms later, the daylight band at 400 ms, the
+relay passes at 600 ms, each on the same 2.6-second cubic ease. The order is the order of
+dependency — the clock first, then what the clock's sky holds, the nearest thing last — and
+always-on lands the train at once, so an ambient frame never holds a wheel halfway.
+`DialTransitionTest` pins the order and the landing.
+
+**The daylight band is drawn per frame from its instants** through the eased offset, like the
+duty arc — on a crater switch the offset and the band's instants move by nearly opposite amounts,
+and easing the band's angles instead left it parked while the dial travelled past it. **There is
+no sun mark on Mars**, and the absence is the design: on a mean-time dial the only sun that
+touches the band's edges at the physical sunrise and sunset is the hour hand itself — a dot there
+restates the hand, which is the ornament the Earth face once killed — while the true sun's hour
+angle hangs up to ±50 minutes (Mars's equation of time) clear of its own band at the horizons,
+reading as a defect. And the compass claim the Earth mark earns its keep by is empty on Mars:
+nobody on this side of the link can point the dial at that sun.
+
+**Two comm lines hug the hour-tick ring**, both in the palette's third hue (the incident marks'
+own rule), separating by radius because a fourth blue-free hue does not exist. The **inner**
+line is the direct-to-Earth window: Earth above 10° at the crater, computed offline
+(`astro/EarthSky`, Standish elements, the Mars–Earth vector rotated into the IAU Mars frame,
+hour angle anchored through the sun so frame zero-point errors cancel). Checked against JPL
+Horizons for Jezero: within 0.17° of elevation and 0.1 s of light time. The **outer** line is the
+relay passes from JPL Horizons observer tables fetched six-hourly, cached per crater and per
+orbiter in device-protected storage. MRO, Odyssey and TGO count by default; **Mars Express** is
+offered and off, because it relays less often.
+Validity is per instant, not per fetch: the union is drawn only while every enabled orbiter's
+table reaches past now, and otherwise the readout says `NO EPHEMERIS` in the sol row's slot.
+"No ephemeris for target" is its own parse answer, contributing honest emptiness rather than
+blocking the line.
+
+**MAVEN was removed, not switched off.** Contact was lost on 6 December 2025 and the mission
+declared over in June 2026; Horizons publishes nothing for it past 1 March 2026. A switch for an
+orbiter that cannot pass is a row that changes nothing, which is the one kind of setting this
+project does not keep.
+
+Two platform facts paid for on first contact: Horizons wants Mars site longitude west-positive
+with planetographic latitude, and JPL's certificate chains to Sectigo Root R46, newer than the
+API 30 trust store — the mars flavor carries that public root as a trust anchor scoped to
+`ssd.jpl.nasa.gov` alone.
+
+**The third row is the link itself**: `SOL 2041`, then a ground-station dish labelling the
+one-way light time to Earth, `10:50`, in real (SI) minutes and seconds — light time is a
+propagation delay and owes nothing to any planet's rotation; only the local clock stretches.
+Under a two-degree Sun–Earth separation the figure yields to `CONJ` and the DTE line thins to a
+hairline — the duty arc's uncovered-width idiom: a line that says what can actually pass.
+
+**What the flavor removes** it removes whole: weather and the position machinery (no GPS fix and
+no forecast is ever asked for), the site lock and the POI index, the time-zone grid (both absent
+from the APK, and CI asserts the absence), the sun and moon marks, `ASTRO COMPASS`, the unit rows.
+The duty arc stays on the Earth face's track at 0.760 r: an earlier build moved it inside to
+0.605 r, and after 2.9.0 brought the readout rows to a single pitch it ran into the duty, battery
+and status rows. Everything else — vigilance, the incident record, the export, the drums — is the
+same instrument in the crater's time. The release check asks `amorroma1/mfd-24-mars`, from the
+flavor's own `UPDATE_REPO`.
+
 ---
 
 ## Settings
@@ -1172,7 +1254,7 @@ feature:
 - Spaceports — curated by hand; no usable public dataset exists.
 - Time-zone boundaries — [timezone-boundary-builder](https://github.com/evansiroky/timezone-boundary-builder)
   release 2026f, built from [OpenStreetMap](https://www.openstreetmap.org/copyright) and therefore
-  [ODbL](https://opendatacommons.org/licenses/odbl/); the grid in `app/src/main/assets/tz_v1.tzg` is
+  [ODbL](https://opendatacommons.org/licenses/odbl/); the grid in `app/src/earth/assets/tz_v1.tzg` is
   cut from it by `tools/tz/build_tz.py` and carries that licence.
 - Weather — [aviationweather.gov](https://aviationweather.gov/) METAR (US NOAA, public domain) at an
   aerodrome, [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) everywhere else.

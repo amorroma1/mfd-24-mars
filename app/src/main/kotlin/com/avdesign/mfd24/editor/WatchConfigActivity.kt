@@ -48,6 +48,8 @@ import androidx.wear.watchface.editor.EditorSession
 import com.avdesign.mfd24.BuildConfig
 import com.avdesign.mfd24.Diag
 import com.avdesign.mfd24.R
+import com.avdesign.mfd24.astro.PlanetMode
+import com.avdesign.mfd24.astro.Rovers
 import com.avdesign.mfd24.data.SensorSlots
 import com.avdesign.mfd24.data.TelemetryRepository
 import com.avdesign.mfd24.data.TelemetryState
@@ -187,6 +189,19 @@ private fun ConfigScreen(
         session, StyleSchema.LOG_HEART_RATE, StyleSchema.LOG_HR_OFF
     )
     var weather by rememberOption(session, StyleSchema.WEATHER, StyleSchema.WEATHER_ON)
+    var rover by rememberOption(session, StyleSchema.ROVER, Rovers.ID_PERSEVERANCE)
+    var relayMro by rememberOption(
+        session, StyleSchema.RELAY_MRO, StyleSchema.relayDefault(StyleSchema.RELAY_MRO)
+    )
+    var relayOdyssey by rememberOption(
+        session, StyleSchema.RELAY_ODYSSEY, StyleSchema.relayDefault(StyleSchema.RELAY_ODYSSEY)
+    )
+    var relayMex by rememberOption(
+        session, StyleSchema.RELAY_MEX, StyleSchema.relayDefault(StyleSchema.RELAY_MEX)
+    )
+    var relayTgo by rememberOption(
+        session, StyleSchema.RELAY_TGO, StyleSchema.relayDefault(StyleSchema.RELAY_TGO)
+    )
     var weatherInterval by remember { mutableStateOf(repository.weatherIntervalMinutes) }
     var ambientDensity by rememberOption(
         session, StyleSchema.AMBIENT_DENSITY, StyleSchema.AMBIENT_FULL
@@ -645,12 +660,42 @@ private fun ConfigScreen(
         // pointed at rows the user had not scrolled to yet.
         item(key = headerKey(SECTION_POSITION)) {
             SectionHeader(
-                text = stringResource(R.string.editor_section_position),
+                text = stringResource(
+                    if (MARS_WORLD) R.string.editor_section_rover else R.string.editor_section_position
+                ),
                 expanded = openSection == SECTION_POSITION,
                 onClick = { toggleSection(SECTION_POSITION) },
             )
         }
-        if (openSection == SECTION_POSITION) {
+        // On Mars the position section is the location: a crater, named the way a map names it,
+        // with the rover working there on the second line. The site, the clock, the daylight and
+        // both comm lines are that place's.
+        if (openSection == SECTION_POSITION && MARS_WORLD) {
+            item {
+                OptionChip(
+                    label = stringResource(R.string.rover_perseverance),
+                    secondary = stringResource(R.string.rover_perseverance_sub),
+                    selected = rover == Rovers.ID_PERSEVERANCE,
+                    onClick = {
+                        session.select(StyleSchema.ROVER, Rovers.ID_PERSEVERANCE)
+                        rover = Rovers.ID_PERSEVERANCE
+                    },
+                )
+            }
+            item {
+                OptionChip(
+                    label = stringResource(R.string.rover_curiosity),
+                    secondary = stringResource(R.string.rover_curiosity_sub),
+                    selected = rover == Rovers.ID_CURIOSITY,
+                    onClick = {
+                        session.select(StyleSchema.ROVER, Rovers.ID_CURIOSITY)
+                        rover = Rovers.ID_CURIOSITY
+                    },
+                )
+            }
+            item { Hint(stringResource(R.string.editor_rover_rationale), hints) }
+        }
+        if (openSection == SECTION_POSITION && !MARS_WORLD) {
 
             // Where the position comes from is the user's choice, not a reading of the OS permission.
             // It used to be the latter, which left no way to switch the device off: on API 30 an app
@@ -840,7 +885,9 @@ private fun ConfigScreen(
             )
         }
         if (openSection == SECTION_READOUTS) {
-            item {
+            // Earth only, like the units below: Mars has no weather row for either to serve, and
+            // the QFE slot prints hectopascals whatever the unit row says.
+            if (!MARS_WORLD) item {
                 SegmentedSetting(
                     label = stringResource(R.string.editor_label_weather),
                     options = WEATHER_OPTIONS,
@@ -854,7 +901,7 @@ private fun ConfigScreen(
             }
             // Only while there is weather to ask for: an interval for a row that is off is a
             // setting that changes nothing, which reads as broken rather than as optional.
-            if (weather == StyleSchema.WEATHER_ON) {
+            if (weather == StyleSchema.WEATHER_ON && !MARS_WORLD) {
                 item {
                     SegmentedSetting(
                         label = stringResource(R.string.editor_label_weather_interval),
@@ -897,7 +944,7 @@ private fun ConfigScreen(
             if (missingSensorPermission(editorContext, sensorLeft, sensorRight, grants)) {
                 item { Hint(stringResource(R.string.editor_sensor_needs_permission), hints) }
             }
-            item {
+            if (!MARS_WORLD) item {
                 SegmentedSetting(
                     label = stringResource(R.string.editor_label_temperature),
                     options = TEMP_OPTIONS,
@@ -908,7 +955,7 @@ private fun ConfigScreen(
                     },
                 )
             }
-            item {
+            if (!MARS_WORLD) item {
                 SegmentedSetting(
                     label = stringResource(R.string.editor_label_pressure),
                     options = PRESSURE_OPTIONS,
@@ -923,7 +970,9 @@ private fun ConfigScreen(
 
         // ---- Sky -------------------------------------------------------------------------------
         // The astronomy, each row drawing on the one above: the band, the two marks on it, and
-        // the compass they make. All of it needs a position, so it follows the position.
+        // the compass they make. All of it needs a position, so it follows the position. On Mars
+        // the rover is the position, there are no marks, and the relay orbiters take their rows:
+        // their passes are that sky.
         item(key = headerKey(SECTION_SKY)) {
             SectionHeader(
                 text = stringResource(R.string.editor_section_sky),
@@ -942,16 +991,63 @@ private fun ConfigScreen(
                         session.select(StyleSchema.NADIR, id)
                         nadir = id
                     },
-                    isEnabled = { hasPosition },
+                    isEnabled = { hasPosition || MARS_WORLD },
                 )
             }
-            if (!hasPosition) {
+            if (!hasPosition && !MARS_WORLD) {
                 item { Hint(stringResource(R.string.editor_nadir_needs_position), hints) }
+            }
+            if (MARS_WORLD) {
+                item {
+                    SegmentedSetting(
+                        label = stringResource(R.string.editor_label_mro),
+                        options = RELAY_OPTIONS,
+                        selectedId = relayMro,
+                        onSelect = { id ->
+                            session.select(StyleSchema.RELAY_MRO, id)
+                            relayMro = id
+                        },
+                    )
+                }
+                item {
+                    SegmentedSetting(
+                        label = stringResource(R.string.editor_label_odyssey),
+                        options = RELAY_OPTIONS,
+                        selectedId = relayOdyssey,
+                        onSelect = { id ->
+                            session.select(StyleSchema.RELAY_ODYSSEY, id)
+                            relayOdyssey = id
+                        },
+                    )
+                }
+                item {
+                    SegmentedSetting(
+                        label = stringResource(R.string.editor_label_tgo),
+                        options = RELAY_OPTIONS,
+                        selectedId = relayTgo,
+                        onSelect = { id ->
+                            session.select(StyleSchema.RELAY_TGO, id)
+                            relayTgo = id
+                        },
+                    )
+                }
+                item {
+                    SegmentedSetting(
+                        label = stringResource(R.string.editor_label_mex),
+                        options = RELAY_OPTIONS,
+                        selectedId = relayMex,
+                        onSelect = { id ->
+                            session.select(StyleSchema.RELAY_MEX, id)
+                            relayMex = id
+                        },
+                    )
+                }
+                item { Hint(stringResource(R.string.editor_relays_rationale), hints) }
             }
             // Below Nadir because it draws on Nadir: the sun's true position on the band, which
             // is a solar compass for whoever knows how to hold one. Gated the same way — with no
             // band there is nothing to read the mark against.
-            item {
+            if (!MARS_WORLD) item {
                 SegmentedSetting(
                     label = stringResource(R.string.editor_label_solar),
                     options = SOLAR_OPTIONS,
@@ -966,10 +1062,10 @@ private fun ConfigScreen(
                     },
                 )
             }
-            if (solarMark == StyleSchema.SOLAR_ON) {
+            if (solarMark == StyleSchema.SOLAR_ON && !MARS_WORLD) {
                 item { Hint(stringResource(R.string.editor_solar_note), hints) }
             }
-            item {
+            if (!MARS_WORLD) item {
                 SegmentedSetting(
                     label = stringResource(R.string.editor_label_lunar),
                     options = LUNAR_OPTIONS,
@@ -984,12 +1080,12 @@ private fun ConfigScreen(
                     },
                 )
             }
-            if (lunarMark == StyleSchema.LUNAR_ON) {
+            if (lunarMark == StyleSchema.LUNAR_ON && !MARS_WORLD) {
                 item { Hint(stringResource(R.string.editor_lunar_note), hints) }
             }
             // Below the two marks because they are what sharpens it. A position is enough for the
             // colours: the hemisphere says which end is north.
-            item {
+            if (!MARS_WORLD) item {
                 SegmentedSetting(
                     label = stringResource(R.string.editor_label_compass),
                     options = COMPASS_OPTIONS,
@@ -1002,7 +1098,7 @@ private fun ConfigScreen(
                     isEnabled = { id -> id == SWITCH_OFF || hasPosition },
                 )
             }
-            if (compassTicks) {
+            if (compassTicks && !MARS_WORLD) {
                 item { Hint(stringResource(R.string.editor_compass_note), hints) }
             }
         }
@@ -1203,6 +1299,18 @@ private fun ConfigScreen(
  * header is tapped nothing above it is open, so its index is its number, and the pin scrolls to it
  * by that.
  */
+/**
+ * Which world this build's editor sells. A compile-time constant, so the Earth half and the Mars
+ * half of the list are decided at build time and R8 drops whichever is dead. Both worlds keep all
+ * seven sections, so a section's number stays its place on the screen.
+ */
+private val MARS_WORLD = BuildConfig.WORLD == PlanetMode.ID_MARS
+
+private val RELAY_OPTIONS = listOf(
+    Segment(StyleSchema.RELAY_OFF, R.string.relay_off, R.string.relay_off_sr),
+    Segment(StyleSchema.RELAY_ON, R.string.relay_on, R.string.relay_on_sr),
+)
+
 private const val SECTION_NONE = -1
 private const val SECTION_DUTY = 0
 private const val SECTION_VIGILANCE = 1

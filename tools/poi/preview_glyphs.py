@@ -139,6 +139,8 @@ def main():
         # What closes the location row: where the dial's position, and with it its clock, came from.
         ("positionPin", "POSITION\ntyped in"),
         ("satelliteSymbol", "POSITION\nmeasured"),
+        # The Mars readout's light-time label: a ground-station dish, at symbol size.
+        ("dish", "MARS\nlight time"),
     ]
     if args.only:
         wanted = {n.strip() for n in args.only.split(",")}

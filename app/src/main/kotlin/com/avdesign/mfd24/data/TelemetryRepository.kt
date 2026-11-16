@@ -7,7 +7,9 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.location.Location
+import com.avdesign.mfd24.BuildConfig
 import com.avdesign.mfd24.Diag
+import com.avdesign.mfd24.astro.PlanetMode
 import com.avdesign.mfd24.astro.SolarDay
 import com.avdesign.mfd24.astro.SolarTime
 import com.avdesign.mfd24.geo.PoiFormat
@@ -169,6 +171,10 @@ class TelemetryRepository private constructor(context: Context) {
      */
     @Synchronized
     fun refreshDaylight(nowMillis: Long) {
+        // On the Mars flavor the daylight is the rover's, owned by MarsCommRepository: an Earth
+        // sunrise computed from whatever fix this store still holds would overwrite it with a
+        // band at meaningless hours. So is the dial's clock, which is the rover's meridian.
+        if (BuildConfig.WORLD != PlanetMode.ID_EARTH) return
         val lat = activeLatitude
         val lon = activeLongitude
         publishDialRule()
@@ -563,8 +569,12 @@ class TelemetryRepository private constructor(context: Context) {
         allowActiveFix: Boolean,
         nowMillis: Long,
         askWeatherNow: Boolean = false,
-    ): RefreshOutcome =
-        refreshLock.withLock {
+    ): RefreshOutcome {
+        // The Mars face has no position, site or weather of its own, and its schema has no
+        // weather switch to hold a request back: whatever asks for a refresh there — the editor,
+        // a network coming back, a retry — must not end in a GPS fix and a forecast nobody sees.
+        if (BuildConfig.WORLD != PlanetMode.ID_EARTH) return RefreshOutcome.OK
+        return refreshLock.withLock {
             withContext(Dispatchers.IO) {
                 val outcome = refreshLocked(allowActiveFix, nowMillis, askWeatherNow)
                 Diag.d(
@@ -575,6 +585,7 @@ class TelemetryRepository private constructor(context: Context) {
                 outcome
             }
         }
+    }
 
     private suspend fun refreshLocked(
         allowActiveFix: Boolean,

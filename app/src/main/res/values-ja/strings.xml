@@ -229,4 +229,22 @@
     <string name="compass_off_sr">天測コンパスオフ</string>
     <string name="compass_on_sr">天測コンパスオン：北は赤、南は白</string>
     <string name="editor_compass_note">北は赤、南は白、画面がアクティブなときだけ。太陽か月のマークで文字盤を合わせられる間は尖ります</string>
+
+    <!-- Mars: location and relay orbiters. -->
+    <string name="style_rover_name">地点</string>
+    <string name="style_rover_desc">文字盤が刻むソルと時刻の地点</string>
+    <string name="rover_perseverance_sr">ジェゼロ・クレーター、パーサヴィアランス</string>
+    <string name="rover_curiosity_sr">ゲール・クレーター、キュリオシティ</string>
+    <string name="style_relay_mro_name">MRO 中継</string>
+    <string name="style_relay_odyssey_name">オデッセイ中継</string>
+    <string name="style_relay_mex_name">マーズ・エクスプレス中継</string>
+    <string name="style_relay_tgo_name">TGO 中継</string>
+    <string name="style_relay_desc">中継ウィンドウの線に含める</string>
+    <string name="relay_off">オフ</string>
+    <string name="relay_on">オン</string>
+    <string name="relay_off_sr">中継ウィンドウから除外</string>
+    <string name="relay_on_sr">中継ウィンドウに含める</string>
+    <string name="editor_section_rover">地点</string>
+    <string name="editor_rover_rationale">文字盤、昼間帯、通信ウィンドウはすべて選んだ地点に従います：そのローバーのソルと時刻。</string>
+    <string name="editor_relays_rationale">外側の線は、有効な各周回機がローバーの上空を通る時間を JPL の天体暦から示します：通過であって、予定された交信ではありません。</string>
 </resources>

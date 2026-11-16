@@ -80,6 +80,29 @@ class GeometryBudgetTest {
     }
 
     @Test
+    fun `the mars rows fit the same envelopes`() {
+        // The mars third row at its widest: the mars symbol with `SOL 9999`, then the dish with
+        // `22:22` — two glyphs, two full gaps and the dish's own short one, thirteen characters.
+        // A five-figure sol is Curiosity's around 2041; `NO EPHEMERIS` behind one glyph is
+        // narrower.
+        val noticeHalf = (2 * Geometry.SYMBOL_SIZE + 2.3f * Geometry.GLYPH_GAP +
+            13 * Geometry.MONO_ADVANCE * Geometry.TEXT_SIZE) / 2f
+        assertInside(
+            "mars notice row",
+            sqrt(
+                (noticeHalf * noticeHalf +
+                    Geometry.LINE_BASELINES[2] * Geometry.LINE_BASELINES[2]).toDouble()
+            ).toFloat(),
+        )
+        // `JEZERO LS359` — the crater and its season, 12 plain characters where Earth draws the
+        // site row.
+        assertInside(
+            "site and season row",
+            corner(12, Geometry.TEXT_SIZE, Geometry.LINE_BASELINES[3]),
+        )
+    }
+
+    @Test
     fun `the outlying rows hold their own bargains`() {
         // `BAT 100%` — eight characters at full charge.
         assertInside("battery row", corner(8, Geometry.BATTERY_BASELINE))

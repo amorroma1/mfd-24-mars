@@ -9,7 +9,9 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import com.avdesign.mfd24.astro.AstroTime
+import com.avdesign.mfd24.astro.MarsSolarTime
 import com.avdesign.mfd24.astro.PlanetMode
+import com.avdesign.mfd24.astro.Rovers
 import com.avdesign.mfd24.data.PositionAge
 import com.avdesign.mfd24.data.TelemetryState
 import com.avdesign.mfd24.data.VigilanceState
@@ -102,6 +104,17 @@ class TelemetryLayer {
     private val line1 = TextBuf(40)
     private val line2 = TextBuf(40)
 
+    /**
+     * The tail of the Mars third row — the light time or the conjunction flag — kept apart from
+     * [line1] because a ground-station dish sits between them: a bare `14:22` read as a time of
+     * day, and `OWLT` does not fit the row, so the glyph is the label.
+     */
+    private val line1Tail = TextBuf(8)
+
+    /** The ground-station dish labelling the light-time figure; rebuilt with the layout. */
+    private val dishTailPath = Path()
+    private var dishTailLayout = -1
+
     /** The weather and location rows' drums; see [DrumRow]. Earth only. */
     private val weatherDrum = DrumRow(40)
     private val siteDrum = DrumRow(40)
@@ -117,6 +130,11 @@ class TelemetryLayer {
 
     private val batteryDrum = DrumRow(12)
 
+    /** The rows under the hub off Earth: the sol, the light time after the dish, the rover. */
+    private val leadDrum = DrumRow(40)
+    private val tailDrum = DrumRow(8)
+    private val roverDrum = DrumRow(40)
+
     /** Pressure or pulse in either slot; steps are set, not turned. */
     private val slotDrum = arrayOf(DrumRow(12), DrumRow(12))
 
@@ -124,6 +142,7 @@ class TelemetryLayer {
     val rolling: Boolean
         get() = weatherDrum.rolling || siteDrum.rolling || zuluDrum.rolling ||
             zoneDrum.rolling || dutyDrum.rolling || batteryDrum.rolling ||
+            leadDrum.rolling || tailDrum.rolling || roverDrum.rolling ||
             slotDrum[0].rolling || slotDrum[1].rolling
 
     /** Built with its left edge at the dial centre; drawing translates it into place. */
@@ -167,9 +186,16 @@ class TelemetryLayer {
         frameSymbol: Boolean,
         dialOffsetMillis: Long,
         positionAge: Int,
+        roverIndex: Int,
+        relayValid: Boolean,
+        owltSeconds: Int,
+        conjunction: Boolean,
         ambient: Boolean,
     ) {
-        buildLines(state, planetMode, epochMillis, fahrenheit, mmHg)
+        buildLines(
+            state, planetMode, epochMillis, fahrenheit, mmHg, roverIndex, relayValid,
+            owltSeconds, conjunction,
+        )
         buildZone(planetMode, dialOffsetMillis)
         if (vigilanceStatus == VigilanceState.INCIDENT) {
             buildIncident(incidentMillis, incidentElapsedMillis)
@@ -243,18 +269,81 @@ class TelemetryLayer {
         }
 
         // Off Earth the reference-frame symbol leads the first data row, so the mode costs no
-        // line of its own, and the second carries the body's own clock. Neither has a site.
+        // line of its own; on Mars the light time follows behind its dish, and the second row
+        // names the rover whose sol and clock these are.
+        leadDrum.update(line1.chars, line1.length, epochMillis, still)
+        tailDrum.update(line1Tail.chars, line1Tail.length, epochMillis, still)
+        roverDrum.update(line2.chars, line2.length, epochMillis, still)
         if (frameSymbol) {
             if (symbolMode != planetMode || symbolLayout != layoutGeneration) {
                 buildSymbol(g, planetMode)
                 symbolMode = planetMode
                 symbolLayout = layoutGeneration
             }
-            drawGlyphedLine(canvas, g, palette.lume, symbolPath, line1, g.telemetryLineY[2])
+            if (line1Tail.length > 0) {
+                if (dishTailLayout != layoutGeneration) {
+                    Glyphs.buildDishSymbol(g.symbolBox, dishTailPath)
+                    dishTailLayout = layoutGeneration
+                }
+                drawTwinGlyphedLine(
+                    canvas, g, palette.lume, symbolPath, dishTailPath, g.telemetryLineY[2],
+                    epochMillis,
+                )
+            } else {
+                drawGlyphedLine(
+                    canvas, g, palette.lume, symbolPath, line1, g.telemetryLineY[2],
+                    leadDrum, epochMillis,
+                )
+            }
         } else if (line1.length > 0) {
-            drawHaloed(canvas, line1, g.cx, g.telemetryLineY[2])
+            drawCentred(canvas, leadDrum, line1, g.cx, g.telemetryLineY[2], epochMillis)
         }
-        drawHaloed(canvas, line2, g.cx, g.telemetryLineY[3])
+        drawCentred(canvas, roverDrum, line2, g.cx, g.telemetryLineY[3], epochMillis)
+    }
+
+    /**
+     * Two pictogram-and-text pairs as one centred group: the reference-frame symbol with the
+     * sol, then the ground-station dish with the light time — the glyph standing where a label
+     * would, because `OWLT` does not fit the row. Both glyphs share the symbol box, so they sit
+     * at one size; both figures turn on their own drums.
+     */
+    private fun drawTwinGlyphedLine(
+        canvas: Canvas,
+        g: Geometry,
+        glyphColor: Int,
+        leadPath: Path,
+        tailPath: Path,
+        baselineY: Float,
+        nowMillis: Long,
+    ) {
+        val glyphWidth = g.symbolBox.width()
+        val glyphHeight = g.symbolBox.height()
+        val leadWidth = textPaint.measureText(line1.chars, 0, line1.length)
+        val tailWidth = textPaint.measureText(line1Tail.chars, 0, line1Tail.length)
+        // The dish sits almost against its figure — it is that figure's label, and a label a
+        // gap away read as one more item in the row; the full gap stays where the two pairs
+        // separate. It also rides a little high: its visual mass is the bowl at the bottom of
+        // the box, and on the shared baseline it hung below the digits' centre.
+        val tailGap = g.glyphGap * DISH_GAP_FRACTION
+        val groupWidth = glyphWidth + g.glyphGap + leadWidth +
+            g.glyphGap + glyphWidth + tailGap + tailWidth
+        val left = g.cx - groupWidth / 2f
+        drawPictogram(canvas, g, leadPath, left, glyphHeight, glyphColor)
+        val tailGlyphLeft = left + glyphWidth + g.glyphGap + leadWidth + g.glyphGap
+        canvas.save()
+        canvas.translate(0f, -g.r * DISH_LIFT_FRACTION)
+        drawPictogram(canvas, g, tailPath, tailGlyphLeft, glyphHeight, glyphColor)
+        canvas.restore()
+
+        textPaint.textAlign = Paint.Align.LEFT
+        haloPaint.textAlign = Paint.Align.LEFT
+        drawRolling(canvas, leadDrum, line1, left + glyphWidth + g.glyphGap, baselineY, nowMillis)
+        drawRolling(
+            canvas, tailDrum, line1Tail, tailGlyphLeft + glyphWidth + tailGap, baselineY,
+            nowMillis,
+        )
+        textPaint.textAlign = Paint.Align.CENTER
+        haloPaint.textAlign = Paint.Align.CENTER
     }
 
     /**
@@ -447,6 +536,8 @@ class TelemetryLayer {
         path: Path,
         buf: TextBuf,
         baselineY: Float,
+        drum: DrumRow? = null,
+        nowMillis: Long = 0L,
     ) {
         val glyphWidth = g.symbolBox.width()
         val textWidth = textPaint.measureText(buf.chars, 0, buf.length)
@@ -459,7 +550,11 @@ class TelemetryLayer {
         if (buf.length == 0) return
         textPaint.textAlign = Paint.Align.LEFT
         haloPaint.textAlign = Paint.Align.LEFT
-        drawHaloed(canvas, buf, left + glyphWidth + g.glyphGap, baselineY)
+        if (drum == null) {
+            drawHaloed(canvas, buf, left + glyphWidth + g.glyphGap, baselineY)
+        } else {
+            drawRolling(canvas, drum, buf, left + glyphWidth + g.glyphGap, baselineY, nowMillis)
+        }
         textPaint.textAlign = Paint.Align.CENTER
         haloPaint.textAlign = Paint.Align.CENTER
     }
@@ -872,6 +967,10 @@ class TelemetryLayer {
         epochMillis: Long,
         fahrenheit: Boolean,
         mmHg: Boolean,
+        roverIndex: Int,
+        relayValid: Boolean,
+        owltSeconds: Int,
+        conjunction: Boolean,
     ) {
         val daySeconds = AstroTime.utcSecondOfDay(epochMillis)
 
@@ -890,12 +989,35 @@ class TelemetryLayer {
         // Thirteen characters instead of sixteen is what pays for the row's larger size.
 
         line1.clear()
+        line1Tail.clear()
         line2.clear()
 
         when (planetMode) {
             PlanetMode.MARS -> {
-                line1.lit(TextBuf.LIT_SOL).uint(AstroTime.marsSol(epochMillis))
-                appendClock(line2.lit(TextBuf.LIT_MTC), AstroTime.marsTimeHours(epochMillis))
+                // The mission sol, not the global MSD: operators plan in the number their rover
+                // counts. When the relay line has nothing to stand on, this row says so — it is
+                // the slot the weather notice would occupy, and the sol returns on recovery,
+                // being pure arithmetic. There is no MTC row: the hour hand *is* the rover's
+                // clock, and a second Mars time under the dial would restate it.
+                if (relayValid) {
+                    line1.lit(TextBuf.LIT_SOL).uint(Rovers.missionSol(epochMillis, roverIndex))
+                    // After the sol, behind the dish: the one-way light time — the operator's
+                    // ever-present constant — or the conjunction flag when the sun stands
+                    // between, because a delay for a link that cannot pass is noise.
+                    if (conjunction) {
+                        line1Tail.lit(TextBuf.LIT_CONJ)
+                    } else if (owltSeconds >= 0) {
+                        // mm:ss, the way light time is actually spoken.
+                        line1Tail.pad2(owltSeconds / 60).ch(':').pad2(owltSeconds % 60)
+                    }
+                } else {
+                    line1.lit(TextBuf.LIT_NO_EPHEMERIS)
+                }
+                // The place and its season: the crater, then Ls — where Mars is in its year,
+                // which is what says dust-storm season or winter at a glance. The Mars year
+                // itself turns over every 687 days and is left to the editor's page.
+                line2.lit(TextBuf.SITE_NAMES[roverIndex])
+                    .lit(TextBuf.LIT_LS).uint(MarsSolarTime.ls(epochMillis).toInt())
             }
 
             PlanetMode.MOON -> {
@@ -992,6 +1114,12 @@ class TelemetryLayer {
     }
 
     private companion object {
+        /** The dish-to-figure gap, as a fraction of the ordinary glyph gap: it is a label. */
+        const val DISH_GAP_FRACTION = 0.3f
+
+        /** How far the dish rides above the shared baseline, as a fraction of the radius. */
+        const val DISH_LIFT_FRACTION = 0.010f
+
         /** Halo stroke, as a fraction of the dial radius. */
         const val HALO_WIDTH = 0.014f
 

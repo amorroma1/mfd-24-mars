@@ -3,6 +3,7 @@
 
 package com.avdesign.mfd24.render
 
+import com.avdesign.mfd24.astro.AstroTime
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -164,5 +165,73 @@ class DialTransitionTest {
         )
         assertEquals(1f, DialTransition.stage(d, DialTransition.SKY_DELAY_MILLIS))
         assertEquals(DialTransition.SKY_DELAY_MILLIS + DialTransition.STAGE_MILLIS, d)
+    }
+
+    /**
+     * The Mars case: a rover switch is a change of meridian, eased with the sol as the day and
+     * a Mars hour as the hour. Jezero to Gale is 59.9909 degrees — four Mars hours less about a
+     * second and a half — so the sol scale must take the whole change once, and the minute hand
+     * only the remainder, not four full turns.
+     */
+    @Test
+    fun `a rover switch glides the sol scale whole and the minute hand by seconds`() {
+        val sol = Math.round(AstroTime.SOL_IN_MILLIS)
+        val perseverance = Math.round(77.4508 / 360.0 * AstroTime.SOL_IN_MILLIS)
+        val curiosity = Math.round(137.4417 / 360.0 * AstroTime.SOL_IN_MILLIS)
+        val transition = DialTransition().apply { update(t0, perseverance, 0f, 0f, dayMillis = sol) }
+        var hourPrevious = transition.hourOffsetMillis
+        var minutePrevious = transition.minuteOffsetMillis
+        var hourTravelled = 0L
+        var minuteTravelled = 0L
+        for (step in 1..200) {
+            transition.update(t0 + step * 25L, curiosity, 0f, 0f, dayMillis = sol)
+            hourTravelled += abs(transition.hourOffsetMillis - hourPrevious)
+            minuteTravelled += abs(transition.minuteOffsetMillis - minutePrevious)
+            hourPrevious = transition.hourOffsetMillis
+            minutePrevious = transition.minuteOffsetMillis
+        }
+        assertEquals(curiosity - perseverance, hourTravelled)
+        assertEquals(curiosity, transition.hourOffsetMillis)
+        assertTrue("minute hand travelled $minuteTravelled ms", minuteTravelled < 5_000L)
+    }
+
+    /** The Mars train: hands, direct-to-Earth line, band, relay passes, each a step behind. */
+    @Test
+    fun `a longer train keeps its wheels in order and lands them together`() {
+        val step = DialTransition.STAGE_STEP_MILLIS
+        val train = DialTransition(3 * step + DialTransition.STAGE_MILLIS)
+        train.update(t0, 0L, 0f, 0f)
+        val target = 4L * 3_600_000L
+        train.update(t0 + 1L, target, 0f, 0f)
+        val mid = t0 + 700L
+        train.update(mid, target, 0f, 0f)
+        val hands = train.offsetAt(0L)
+        val dte = train.offsetAt(step)
+        val band = train.offsetAt(2 * step)
+        val relay = train.offsetAt(3 * step)
+        assertEquals(train.hourOffsetMillis, hands)
+        assertTrue("dte behind the hands", dte < hands)
+        assertTrue("band behind the dte line", band < dte)
+        assertTrue("relays behind the band", relay < band)
+        // Still moving after Earth's three seconds; landed, every wheel on the target.
+        train.update(t0 + 1L + DialTransition.DURATION_MILLIS, target, 0f, 0f)
+        assertTrue(train.animating)
+        train.update(t0 + 1L + 3 * step + DialTransition.STAGE_MILLIS, target, 0f, 0f)
+        for (delay in longArrayOf(0L, step, 2 * step, 3 * step)) {
+            assertEquals(target, train.offsetAt(delay))
+        }
+    }
+
+    @Test
+    fun `always-on lands every wheel at once`() {
+        val step = DialTransition.STAGE_STEP_MILLIS
+        val train = DialTransition(3 * step + DialTransition.STAGE_MILLIS)
+        train.update(t0, 0L, 0f, 0f)
+        val target = 4L * 3_600_000L
+        train.update(t0 + 500L, target, 0f, 0f, settle = true)
+        assertTrue(!train.animating)
+        for (delay in longArrayOf(0L, step, 2 * step, 3 * step)) {
+            assertEquals(target, train.offsetAt(delay))
+        }
     }
 }

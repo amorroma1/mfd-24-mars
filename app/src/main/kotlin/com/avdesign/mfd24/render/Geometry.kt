@@ -88,6 +88,17 @@ class Geometry {
     var daylightWidth: Float = 0f
         private set
 
+    // --- Comm windows (Mars) ------------------------------------------------------------------
+
+    /** Inner comm line: the rover's direct-to-Earth windows, just inside the hour ticks. */
+    val commInnerTrack: RectF = RectF()
+
+    /** Outer comm line: relay passes, in the clear band between cardinal tips and minute ring. */
+    val commOuterTrack: RectF = RectF()
+
+    var commStrokeWidth: Float = 0f
+        private set
+
     // --- Hands -----------------------------------------------------------------------------
 
     /**
@@ -216,6 +227,9 @@ class Geometry {
         setRadius(dutyArcTrack, DUTY_ARC_RADIUS)
         setRadius(daylightTrack, (TICK_HOUR_INNER + TICK_CARDINAL_OUTER) / 2f)
         daylightWidth = r * (TICK_CARDINAL_OUTER - TICK_HOUR_INNER)
+        setRadius(commInnerTrack, COMM_INNER_RADIUS)
+        setRadius(commOuterTrack, COMM_OUTER_RADIUS)
+        commStrokeWidth = r * COMM_STROKE
         secondsMarkerBaseRadius = r * SECONDS_MARKER_BASE
         // Pitch between two minute ticks, measured along the arc the cursor's base sits on.
         val pitch = 2.0 * Math.PI * secondsMarkerBaseRadius / MINUTE_TICKS
@@ -447,7 +461,7 @@ class Geometry {
         private const val RING_RADIUS = 0.985f
 
         /** Outer band: the 60-division minute and seconds scale. */
-        private const val TICK_MINUTE_INNER = 0.930f
+        const val TICK_MINUTE_INNER = 0.930f
         private const val TICK_MINUTE_OUTER = 0.970f
 
         /**
@@ -463,6 +477,20 @@ class Geometry {
 
         /** The duty arc rides on the inner circle the hour ticks spring from. */
         const val DUTY_ARC_RADIUS = 0.760f
+
+
+        /**
+         * The comm lines hug the hour-tick ring, one on each edge, separating by radius because
+         * a fourth blue-free hue does not exist. The collision arithmetic, held by
+         * CommTrackTest: the inner band spans 0.776–0.785 r — its outer edge lands exactly on
+         * [TICK_HOUR_INNER], the circle the ticks spring from, and its inner edge clears the
+         * duty arc's outer edge (0.760 + 0.028/2 = 0.774 r); the outer band spans
+         * 0.9105–0.9195 r, clear of both the cardinal tips ([TICK_CARDINAL_OUTER]) and the
+         * minute ring ([TICK_MINUTE_INNER]).
+         */
+        const val COMM_INNER_RADIUS = 0.7805f
+        const val COMM_OUTER_RADIUS = 0.915f
+        const val COMM_STROKE = 0.009f
 
         /**
          * The readout is bare type on the dial — no window, no frame — split either side of the

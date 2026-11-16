@@ -32,9 +32,14 @@ package com.avdesign.mfd24.render
  * An always-on frame stands for a minute. Drawn mid-glide it would hold a dial half-way between
  * two settings for that whole minute, so [update] with `settle` lands everything on its target.
  *
+ * The day is a parameter, not a constant: on Mars the frame of reference is the selected rover's
+ * meridian and the moduli are the sol and the Mars hour, so a rover switch glides exactly the
+ * way a zone change does. A world with more wheels in its train builds this with a longer
+ * [durationMillis] and reads each wheel's offset through [offsetAt].
+ *
  * Holds only primitives and allocates nothing.
  */
-class DialTransition {
+class DialTransition(private val durationMillis: Long = DURATION_MILLIS) {
 
     /** Offset for the 24-hour scale: hour hand, duty arc, daylight band. */
     var hourOffsetMillis: Long = 0L
@@ -57,6 +62,7 @@ class DialTransition {
     private var initialised = false
     private var startedAt = 0L
     private var progress = 1f
+    private var lastElapsed = 0L
 
     /** The real target, kept only to notice when it changes. */
     private var offsetTarget = 0L
@@ -81,6 +87,7 @@ class DialTransition {
         targetDaylightStart: Float,
         targetDaylightSweep: Float,
         settle: Boolean = false,
+        dayMillis: Long = DAY_MILLIS,
     ) {
         if (!initialised) {
             initialised = true
@@ -106,12 +113,12 @@ class DialTransition {
             // gratuitous turn. The landing value differs from the real offset by a multiple of a
             // day, which every angle here is taken modulo anyway.
             hourFrom = hourOffsetMillis
-            hourTo = hourFrom + shortestDelta(hourFrom, targetOffsetMillis, DAY_MILLIS)
+            hourTo = hourFrom + shortestDelta(hourFrom, targetOffsetMillis, dayMillis)
 
             // The minute hand goes the short way round an hour: nothing at all for a whole-hour
             // zone, half a turn for a half-hour one.
             minuteFrom = minuteOffsetMillis
-            minuteTo = minuteFrom + shortestDelta(minuteFrom, targetOffsetMillis, HOUR_MILLIS)
+            minuteTo = minuteFrom + shortestDelta(minuteFrom, targetOffsetMillis, dayMillis / 24L)
 
             sweepFrom = daylightSweep
             sweepTo = targetDaylightSweep
@@ -126,8 +133,9 @@ class DialTransition {
 
         if (progress >= 1f) return
 
-        val elapsed = if (settle) DURATION_MILLIS else nowMillis - startedAt
-        progress = if (elapsed >= DURATION_MILLIS) 1f else elapsed / DURATION_MILLIS.toFloat()
+        val elapsed = if (settle) durationMillis else nowMillis - startedAt
+        lastElapsed = elapsed
+        progress = if (elapsed >= durationMillis) 1f else elapsed / durationMillis.toFloat()
         val hands = stage(elapsed, 0L).toDouble()
         val band = stage(elapsed, BAND_DELAY_MILLIS)
 
@@ -159,6 +167,16 @@ class DialTransition {
         return d
     }
 
+    /**
+     * The hour-scale offset for a wheel that starts [delayMillis] behind the hands, on the same
+     * curve: what the Mars face maps its comm lines and its band through, since there they are
+     * drawn from instants rather than from eased angles. At rest it is the hands' own offset.
+     */
+    fun offsetAt(delayMillis: Long): Long {
+        if (progress >= 1f) return hourOffsetMillis
+        return hourFrom + Math.round((hourTo - hourFrom) * stage(lastElapsed, delayMillis).toDouble())
+    }
+
     companion object {
         /**
          * A cubic in and out, so the hands move like something with mass: a slow start that is
@@ -188,6 +206,9 @@ class DialTransition {
         /** How far the daylight band runs behind the hands. */
         const val BAND_DELAY_MILLIS = 200L
 
+        /** The pause between one wheel of the train and the next. */
+        const val STAGE_STEP_MILLIS = 200L
+
         /** How far the sky marks run behind the hands; the last stage ends at [DURATION_MILLIS]. */
         const val SKY_DELAY_MILLIS = 400L
 
@@ -195,7 +216,6 @@ class DialTransition {
         fun stage(elapsedMillis: Long, delayMillis: Long): Float =
             ease((elapsedMillis - delayMillis) / STAGE_MILLIS.toFloat())
 
-        private const val DAY_MILLIS = 86_400_000L
-        private const val HOUR_MILLIS = 3_600_000L
+        const val DAY_MILLIS = 86_400_000L
     }
 }

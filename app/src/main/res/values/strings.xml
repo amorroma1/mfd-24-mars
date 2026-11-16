@@ -6,6 +6,34 @@
 
     <!-- Planet mode -->
 
+    <!-- Rover and relay satellites: referenced only by the mars flavor's schema and editor,
+         carried in main because shared code names them. -->
+    <string name="style_rover_name">Location</string>
+    <string name="style_rover_desc">Whose place, sol and clock the dial keeps</string>
+    <string name="rover_perseverance" translatable="false">JEZERO</string>
+    <string name="rover_perseverance_sr">Jezero crater, Perseverance</string>
+    <string name="rover_curiosity" translatable="false">GALE</string>
+    <string name="rover_curiosity_sr">Gale crater, Curiosity</string>
+    <!-- The rovers are proper names and stay as they are in every language. -->
+    <string name="rover_perseverance_sub" translatable="false">Perseverance</string>
+    <string name="rover_curiosity_sub" translatable="false">Curiosity</string>
+    <string name="style_relay_mro_name">MRO relay</string>
+    <string name="style_relay_odyssey_name">Odyssey relay</string>
+    <string name="style_relay_mex_name">Mars Express relay</string>
+    <string name="style_relay_tgo_name">TGO relay</string>
+    <string name="style_relay_desc">Counted into the relay window line</string>
+    <string name="relay_off">OFF</string>
+    <string name="relay_off_sr">Excluded from the relay windows</string>
+    <string name="relay_on">ON</string>
+    <string name="relay_on_sr">Included in the relay windows</string>
+    <string name="editor_section_rover">LOCATION</string>
+    <string name="editor_label_mro" translatable="false">MRO</string>
+    <string name="editor_label_odyssey" translatable="false">ODYSSEY</string>
+    <string name="editor_label_mex" translatable="false">MARS EXPRESS</string>
+    <string name="editor_label_tgo" translatable="false">TGO</string>
+    <string name="editor_rover_rationale">The dial, the daylight and the comm windows all follow the chosen place: its rover’s sol and clock.</string>
+    <string name="editor_relays_rationale">The outer line shows when each enabled orbiter passes over the rover, from JPL ephemerides: passes, not scheduled sessions.</string>
+
     <!-- Lume palette -->
     <string name="style_palette_name">Lume palette</string>
     <string name="style_palette_desc">Colour of the dial markings</string>

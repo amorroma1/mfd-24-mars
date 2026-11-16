@@ -229,4 +229,22 @@
     <string name="compass_off_sr">Astrobussola spenta</string>
     <string name="compass_on_sr">Astrobussola accesa: nord rosso, sud bianco</string>
     <string name="editor_compass_note">Nord rosso, sud bianco, solo a schermo attivo. A punta finché un segno del sole o della luna può orientare il quadrante</string>
+
+    <!-- Mars: location and relay orbiters. -->
+    <string name="style_rover_name">Luogo</string>
+    <string name="style_rover_desc">Il luogo di cui il quadrante tiene sol e ora</string>
+    <string name="rover_perseverance_sr">Cratere Jezero, Perseverance</string>
+    <string name="rover_curiosity_sr">Cratere Gale, Curiosity</string>
+    <string name="style_relay_mro_name">Relè MRO</string>
+    <string name="style_relay_odyssey_name">Relè Odyssey</string>
+    <string name="style_relay_mex_name">Relè Mars Express</string>
+    <string name="style_relay_tgo_name">Relè TGO</string>
+    <string name="style_relay_desc">Contato nella linea delle finestre di relè</string>
+    <string name="relay_off">OFF</string>
+    <string name="relay_on">ON</string>
+    <string name="relay_off_sr">Escluso dalle finestre di relè</string>
+    <string name="relay_on_sr">Contato nelle finestre di relè</string>
+    <string name="editor_section_rover">LUOGO</string>
+    <string name="editor_rover_rationale">Quadrante, luce del giorno e finestre di collegamento seguono il luogo scelto: sol e ora del suo rover.</string>
+    <string name="editor_relays_rationale">La linea esterna mostra quando ogni orbiter attivo passa sopra il rover, dalle effemeridi JPL: passaggi, non sessioni pianificate.</string>
 </resources>

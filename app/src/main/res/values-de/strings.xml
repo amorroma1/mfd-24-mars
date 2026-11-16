@@ -229,4 +229,22 @@
     <string name="compass_off_sr">Astrokompass aus</string>
     <string name="compass_on_sr">Astrokompass ein: Nord rot, Süd weiß</string>
     <string name="editor_compass_note">Nord rot, Süd weiß, nur bei aktivem Bildschirm. Spitz, solange eine Sonnen- oder Mondmarke das Zifferblatt ausrichten kann</string>
+
+    <!-- Mars: location and relay orbiters. -->
+    <string name="style_rover_name">Standort</string>
+    <string name="style_rover_desc">Wessen Ort, Sol und Uhr das Zifferblatt hält</string>
+    <string name="rover_perseverance_sr">Krater Jezero, Perseverance</string>
+    <string name="rover_curiosity_sr">Krater Gale, Curiosity</string>
+    <string name="style_relay_mro_name">MRO-Relais</string>
+    <string name="style_relay_odyssey_name">Odyssey-Relais</string>
+    <string name="style_relay_mex_name">Mars-Express-Relais</string>
+    <string name="style_relay_tgo_name">TGO-Relais</string>
+    <string name="style_relay_desc">Zählt zur Linie der Relaisfenster</string>
+    <string name="relay_off">AUS</string>
+    <string name="relay_on">EIN</string>
+    <string name="relay_off_sr">Nicht in den Relaisfenstern</string>
+    <string name="relay_on_sr">In den Relaisfenstern</string>
+    <string name="editor_section_rover">STANDORT</string>
+    <string name="editor_rover_rationale">Zifferblatt, Tageslicht und Funkfenster folgen dem gewählten Ort: Sol und Uhr seines Rovers.</string>
+    <string name="editor_relays_rationale">Die äußere Linie zeigt, wann jeder gewählte Orbiter über dem Rover steht, aus JPL-Ephemeriden: Überflüge, keine geplanten Sitzungen.</string>
 </resources>

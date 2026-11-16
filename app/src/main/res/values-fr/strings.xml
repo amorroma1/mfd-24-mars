@@ -229,4 +229,22 @@
     <string name="compass_off_sr">Astrocompas hors service</string>
     <string name="compass_on_sr">Astrocompas en service : nord rouge, sud blanc</string>
     <string name="editor_compass_note">Nord rouge, sud blanc, écran actif seulement. Pointus tant qu\'une marque du soleil ou de la lune peut orienter le cadran</string>
+
+    <!-- Mars: location and relay orbiters. -->
+    <string name="style_rover_name">Site</string>
+    <string name="style_rover_desc">Le lieu dont le cadran garde le sol et l’heure</string>
+    <string name="rover_perseverance_sr">Cratère Jezero, Perseverance</string>
+    <string name="rover_curiosity_sr">Cratère Gale, Curiosity</string>
+    <string name="style_relay_mro_name">Relais MRO</string>
+    <string name="style_relay_odyssey_name">Relais Odyssey</string>
+    <string name="style_relay_mex_name">Relais Mars Express</string>
+    <string name="style_relay_tgo_name">Relais TGO</string>
+    <string name="style_relay_desc">Compté dans la ligne des fenêtres de relais</string>
+    <string name="relay_off">ARRÊT</string>
+    <string name="relay_on">MARCHE</string>
+    <string name="relay_off_sr">Exclu des fenêtres de relais</string>
+    <string name="relay_on_sr">Compté dans les fenêtres de relais</string>
+    <string name="editor_section_rover">SITE</string>
+    <string name="editor_rover_rationale">Le cadran, le jour et les fenêtres de liaison suivent le lieu choisi : le sol et l’heure de son rover.</string>
+    <string name="editor_relays_rationale">La ligne extérieure montre quand chaque orbiteur retenu passe au-dessus du rover, d’après les éphémérides du JPL : des passages, pas des sessions planifiées.</string>
 </resources>
