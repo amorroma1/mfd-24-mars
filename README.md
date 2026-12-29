@@ -13,7 +13,7 @@ It is a separate app that installs **beside** [MFD-24](https://github.com/amorro
 Earth face, from the same source tree. The duty timer, the vigilance monitor and the incident log
 come with it unchanged, running in the rover's time.
 
-| Jezero crater, sol 2041, morning |
+| Jezero crater, sol 2082, just after midnight, a watch under way |
 |---|
 | ![](docs/screenshots/mars.png) |
 
@@ -21,17 +21,25 @@ come with it unchanged, running in the rover's time.
 Time**. A sol is 24 h 39 m 35 s, and the scale stretches with it. The shaded band is the sol's
 daylight. The hand's tip is the sun's place in its daily arc: it enters the band at the physical
 sunrise and leaves it at the physical sunset, so there is no separate sun mark. The green lines
-round the tick ring are the comm windows.*
+either side of the minute scale are the comm windows: the outermost ring is Earth in the rover's
+sky, the line inside the scale is the orbiters' passes. The red arc is the watch under way.*
 
 **Wear OS 3 and 4 (API 30–33)**, like the Earth face. Built and worn on a TicWatch Pro 3 Ultra
-(454 × 454).
+(454 × 454). **Wear OS 5 and newer refuse watch faces of this kind**: see
+[Compatibility](https://github.com/amorroma1/mfd-24#compatibility) in the Earth face's README.
 
 *Not a mission tool, not a medical device, not a substitute for certified equipment. Supplied as
 is, under the GPL.*
 
+**[Download the APK →](https://github.com/amorroma1/mfd-24-mars/releases/latest)** · **[Install guide →](docs/INSTALL.md)**
+
 ---
 
 ## What you get
+
+**Read the dial from the outside in, from Earth to you.** The outer ring is Earth in the rover's
+sky; then the minute scale, the orbiters' passes, the crater's daylight across the hour ticks, your
+own watch as an arc, and at the centre the numerals and the readout.
 
 | | |
 |---|---|
@@ -40,8 +48,8 @@ is, under the GPL.*
 | **Mission sol and light time** | `SOL 2041`, the sol the rover itself counts from its landing. Behind a ground-station dish, `10:50`: the one-way light time to Earth, live, in real minutes and seconds. |
 | **Season** | `JEZERO LS22`: the crater and Ls, the sun's longitude seen from Mars. Ls 0 is the northern spring equinox, 90 summer, 180 autumn, 270 winter. The dust-storm season runs roughly Ls 180–330. |
 | **Daylight** | Sunrise and sunset from the Allison & McEwen (2000) chain, the algorithm behind NASA's Mars24 clock. Mars's orbit is eccentric enough to swing its equation of time through ±50 minutes, so no Earth arithmetic would do. Off by default, under `SKY → NADIR`. |
-| **Direct-to-Earth line** | The inner edge of the tick ring marks when Earth stands above 10° at the crater. It is pure celestial mechanics, computed offline. In solar conjunction the line thins to a hairline and the readout shows `CONJ`. The geometry still holds, but the sun is in the way. |
-| **Relay line** | The outer edge marks orbiter passes over the crater, from JPL Horizons ephemerides fetched every six hours. MRO, Mars Odyssey and TGO are on by default; Mars Express is there to switch on. When the tables run out, the face shows `NO EPHEMERIS` rather than an empty sky. |
+| **Direct-to-Earth line** | The dial's outermost ring, outside the minute scale, lights up for as long as Earth stands above 10° at the crater. It is pure celestial mechanics, computed offline. In solar conjunction the line thins to a hairline and the readout shows `CONJ`. The geometry still holds, but the sun is in the way. |
+| **Relay line** | The line just inside the minute scale marks orbiter passes over the crater, from JPL Horizons ephemerides fetched every six hours. MRO and TGO are on by default; Mars Express is there to switch on. When the tables run out, the face shows `NO EPHEMERIS` rather than an empty sky. |
 | **Motion** | Switch craters and the dial travels the short way round the sol over 3.2 seconds, one part after another like gears taking up play: the hands and the duty arc, then the direct-to-Earth line, then the daylight, then the relay passes. Always-on never catches it halfway. `ROLLING DIGITS`, off by default, turns each changed character on its own drum. |
 | **From MFD-24** | The watch timer and its arc, the vigilance monitor with its SOS and incident log, the log export by QR or sound, Zulu, the battery, always-on with `AUTO`, direct boot. All of it in the rover's time. |
 
@@ -93,9 +101,11 @@ a plain 10°. So the line says *the geometry allows it*. That is the half of the
 a wrist can answer honestly and offline. The other half lives in mission planning, changes daily,
 and is not published in any form a dial could trust.
 
-**Why these four orbiters.** MRO, Odyssey and TGO carry most of the surface relay traffic. Mars
-Express relays too, less often, so it is offered but left off. MAVEN is not in the list: contact
-was lost on 6 December 2025, and JPL publishes no trajectory for it after March 2026.
+**Why these three orbiters.** MRO and TGO carry most of the surface relay traffic. Mars Express
+relays too, less often, so it is offered but left off. Two are no longer in the list. Mars Odyssey
+ran out of propellant and was shut down on 7 December 2026, after twenty-five years in orbit, and
+JPL publishes no trajectory for it past that day. Contact with MAVEN was lost on 6 December 2025;
+its published trajectory stops in March 2026.
 
 What the face deliberately lacks: weather, the site lock, the sun and moon marks, and the unit
 rows. A rover has no METAR, Earth's moon is not in its sky, and on a mean-time dial the only sun
@@ -114,7 +124,7 @@ what Mars uses.
 - **Duty control** and **Vigilance**: exactly as on MFD-24.
 - **Location**: `JEZERO` (Perseverance) or `GALE` (Curiosity).
 - **Readouts**: what each hub slot reads.
-- **Sky**: `NADIR`, then one switch per orbiter: `MRO`, `ODYSSEY`, `TGO`, `MARS EXPRESS`.
+- **Sky**: `NADIR`, then one switch per orbiter: `MRO`, `TGO`, `MARS EXPRESS`.
 - **Display**: palette, dial top, midnight mark, always-on, `ROLLING DIGITS`.
 - **About**: version, the release check, the repository as a QR, `HINTS`.
 
@@ -123,24 +133,35 @@ what Mars uses.
 
 ## Install
 
-Download `app-mars-release.apk` from the
-[latest release](https://github.com/amorroma1/mfd-24-mars/releases/latest) and sideload it over
-ADB, exactly like the Earth face:
+Wear OS has no sideloading screen, so the APK goes in over ADB. With developer options and
+wireless debugging switched on in the watch's settings:
 
-```
-adb connect 192.168.1.50:41234
-adb install -r app-mars-release.apk
-```
+1. Download `app-mars-release.apk` from the [latest release](https://github.com/amorroma1/mfd-24-mars/releases/latest). Its SHA-256 is in the release
+   notes.
+2. Pair once with the port and code the watch shows, then connect on its second port and install:
 
-Then pick MFD-24-Mars in the watch's face picker. It has its own package,
-`com.avdesign.mfd24.mars`, so it sits beside MFD-24 and neither touches the other's settings or
-watch. The [install guide](docs/INSTALL.md) walks through every route, phone-only included; read
-`app-mars-release.apk` wherever it says `app-earth-release.apk`.
+   ```
+   adb pair 192.168.1.50:37000 123456
+   adb connect 192.168.1.50:41234
+   adb install -r app-mars-release.apk
+   ```
+
+3. Long-press the current face and pick MFD-24-Mars.
+
+No computer? The [install guide](docs/INSTALL.md) has a phone-only route, and a table of what
+goes wrong and why.
+
+The face has its own package, `com.avdesign.mfd24.mars`, so it sits beside MFD-24 and neither
+touches the other's settings or watch.
 
 **Network.** The relay line needs the JPL Horizons service, `ssd.jpl.nasa.gov`, every six hours.
 Everything else, the direct-to-Earth line included, is computed on the watch. JPL's certificate
 chains to a root newer than the API 30 trust store, so the app carries that one public root,
 trusted for that one host and nothing else.
+
+**Permissions.** Nothing is asked for at install time. The pulse and step readouts ask for their
+sensor permission when you pick them. The APK also declares location, because it is built from the
+Earth face's tree, but the Mars face has no screen that asks for it, so it is never granted.
 
 ## Build
 
@@ -150,7 +171,7 @@ cd mfd-24-mars
 ./gradlew :app:assembleMarsDebug
 ```
 
-JDK 17+ and the Android SDK. 327 JVM tests: `./gradlew :app:testMarsDebugUnitTest`. The same tree
+JDK 17+ and the Android SDK. 329 JVM tests: `./gradlew :app:testMarsDebugUnitTest`. The same tree
 builds the Earth face with `assembleEarthDebug`.
 
 ## How it was built

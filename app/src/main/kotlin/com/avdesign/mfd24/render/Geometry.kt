@@ -90,11 +90,11 @@ class Geometry {
 
     // --- Comm windows (Mars) ------------------------------------------------------------------
 
-    /** Inner comm line: the rover's direct-to-Earth windows, just inside the hour ticks. */
-    val commInnerTrack: RectF = RectF()
+    /** The rover's direct-to-Earth windows, on the dial's own outer ring, outside the minute scale. */
+    val commDteTrack: RectF = RectF()
 
-    /** Outer comm line: relay passes, in the clear band between cardinal tips and minute ring. */
-    val commOuterTrack: RectF = RectF()
+    /** Relay passes, in the clear band between cardinal tips and minute ring. */
+    val commRelayTrack: RectF = RectF()
 
     var commStrokeWidth: Float = 0f
         private set
@@ -227,8 +227,8 @@ class Geometry {
         setRadius(dutyArcTrack, DUTY_ARC_RADIUS)
         setRadius(daylightTrack, (TICK_HOUR_INNER + TICK_CARDINAL_OUTER) / 2f)
         daylightWidth = r * (TICK_CARDINAL_OUTER - TICK_HOUR_INNER)
-        setRadius(commInnerTrack, COMM_INNER_RADIUS)
-        setRadius(commOuterTrack, COMM_OUTER_RADIUS)
+        setRadius(commDteTrack, COMM_DTE_RADIUS)
+        setRadius(commRelayTrack, COMM_RELAY_RADIUS)
         commStrokeWidth = r * COMM_STROKE
         secondsMarkerBaseRadius = r * SECONDS_MARKER_BASE
         // Pitch between two minute ticks, measured along the arc the cursor's base sits on.
@@ -458,11 +458,11 @@ class Geometry {
         /** Marker base as a multiple of the minute-tick pitch — a little wider, as asked. */
         private const val SECONDS_MARKER_PITCH_RATIO = 1.15
 
-        private const val RING_RADIUS = 0.985f
+        internal const val RING_RADIUS = 0.985f
 
         /** Outer band: the 60-division minute and seconds scale. */
         const val TICK_MINUTE_INNER = 0.930f
-        private const val TICK_MINUTE_OUTER = 0.970f
+        internal const val TICK_MINUTE_OUTER = 0.970f
 
         /**
          * Inner band: the 24-hour scale, on its own ring. The two scales do not share divisors, so
@@ -480,16 +480,20 @@ class Geometry {
 
 
         /**
-         * The comm lines hug the hour-tick ring, one on each edge, separating by radius because
-         * a fourth blue-free hue does not exist. The collision arithmetic, held by
-         * CommTrackTest: the inner band spans 0.776–0.785 r — its outer edge lands exactly on
-         * [TICK_HOUR_INNER], the circle the ticks spring from, and its inner edge clears the
-         * duty arc's outer edge (0.760 + 0.028/2 = 0.774 r); the outer band spans
-         * 0.9105–0.9195 r, clear of both the cardinal tips ([TICK_CARDINAL_OUTER]) and the
-         * minute ring ([TICK_MINUTE_INNER]).
+         * The comm lines flank the minute scale, one on each side, separating by radius because
+         * a fourth blue-free hue does not exist. The relay passes span 0.9105–0.9195 r, clear of
+         * both the cardinal tips ([TICK_CARDINAL_OUTER]) and the minute ring
+         * ([TICK_MINUTE_INNER]). The direct-to-Earth windows are drawn on the outer ring itself
+         * ([RING_RADIUS]), 0.9805–0.9895 r: outside the minute ticks and inside the glass, the
+         * faint ring lighting up in the comm colour for as long as Earth is in the sky.
+         *
+         * Until 0.2.2 the direct line lay on the circle the hour ticks spring from, 0.776–0.785 r,
+         * and the duty arc's outer edge is 0.774 r: half a pixel apart, one two-coloured stroke
+         * wherever a watch crossed a window. The arc keeps the Earth face's place; the line moved.
+         * CommTrackTest holds the arithmetic.
          */
-        const val COMM_INNER_RADIUS = 0.7805f
-        const val COMM_OUTER_RADIUS = 0.915f
+        const val COMM_DTE_RADIUS = RING_RADIUS
+        const val COMM_RELAY_RADIUS = 0.915f
         const val COMM_STROKE = 0.009f
 
         /**

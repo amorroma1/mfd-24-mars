@@ -1,19 +1,23 @@
-# Installing MFD-24
+# Installing MFD-24-Mars
 
 **English** · [Français](i18n/INSTALL.fr.md) · [Deutsch](i18n/INSTALL.de.md) · [Italiano](i18n/INSTALL.it.md) · [日本語](i18n/INSTALL.ja.md) · [中文](i18n/INSTALL.zh.md)
 
-MFD-24 is distributed one way: a signed `app-earth-release.apk` on the
-[GitHub releases page](https://github.com/amorroma1/mfd-24/releases/latest). Wear OS has no
+*This is the Earth face's install guide with the Mars face's file names and links. The steps are
+the same. Where it speaks of weather, location or the site lock, that is the Earth face:
+MFD-24-Mars asks for neither location nor weather.*
+
+MFD-24-Mars is distributed one way: a signed `app-mars-release.apk` on the
+[GitHub releases page](https://github.com/amorroma1/mfd-24-mars/releases/latest). Wear OS has no
 sideloading UI, so every route below ends in ADB — the only question is which machine runs it.
 Three routes, easiest first. All of them need [developer options](#first-developer-options-on-the-watch)
 switched on, so start there.
 
 Requires Wear OS 3 or 4 (API 30–33); Wear OS 5 and newer refuse watch faces of this kind — see
-[Compatibility](../README.md#compatibility) in the README. Built and worn on a TicWatch Pro 3 Ultra
+[Compatibility](https://github.com/amorroma1/mfd-24#compatibility) in the Earth face's README. Built and worn on a TicWatch Pro 3 Ultra
 (454 × 454); the
 layout is proportional to the radius, so other round screens should be fine.
 
-## Why MFD-24 is not on Google Play
+## Why MFD-24-Mars is not on Google Play
 
 A decision, not a backlog item. Three reasons:
 
@@ -50,12 +54,12 @@ part of this project, but widely used for exactly this job.
 1. On the **phone**, install
    **[Wear Installer 2](https://play.google.com/store/apps/details?id=org.freepoc.wearinstaller2)**
    from Google Play.
-2. On the **phone**, download `app-earth-release.apk` from the
-   [latest release](https://github.com/amorroma1/mfd-24/releases/latest).
+2. On the **phone**, download `app-mars-release.apk` from the
+   [latest release](https://github.com/amorroma1/mfd-24-mars/releases/latest).
 3. In Wear Installer 2, follow its wizard: it asks for the watch's IP address and the pairing code
    — both are on the watch under **Developer options → Wireless debugging → Pair new device**.
 4. Point it at the downloaded APK and let it install.
-5. On the watch: long-press the current face, swipe to **MFD-24**, tap it.
+5. On the watch: long-press the current face, swipe to **MFD-24-Mars**, tap it.
 
 **Other phone-side installers do the same job.**
 [Bugjaeger Mobile ADB](https://play.google.com/store/apps/details?id=eu.sisik.hackendebug) (by
@@ -73,11 +77,11 @@ there applies.
 The canonical route, and the one everything else is sugar over.
 
 1. Get [Android platform-tools](https://developer.android.com/tools/releases/platform-tools)
-   (a small zip; `adb` is inside) and download `app-earth-release.apk` from the
-   [latest release](https://github.com/amorroma1/mfd-24/releases/latest).
+   (a small zip; `adb` is inside) and download `app-mars-release.apk` from the
+   [latest release](https://github.com/amorroma1/mfd-24-mars/releases/latest).
 2. *(Worth the ten seconds)* Check the download against the SHA-256 printed in the release notes:
-   `certutil -hashfile app-earth-release.apk SHA256` on Windows,
-   `shasum -a 256 app-earth-release.apk` on macOS/Linux.
+   `certutil -hashfile app-mars-release.apk SHA256` on Windows,
+   `shasum -a 256 app-mars-release.apk` on macOS/Linux.
 3. On the watch: **Developer options → Wireless debugging → Pair new device**. It shows an IP with
    a **pairing port** and a six-digit code. While that dialog is open:
 
@@ -90,7 +94,7 @@ The canonical route, and the one everything else is sugar over.
 
    ```
    adb connect 192.168.1.50:41234
-   adb install -r app-earth-release.apk
+   adb install -r app-mars-release.apk
    ```
 
 5. Make it the active face — pick it in the watch's own face picker, or:
@@ -98,7 +102,7 @@ The canonical route, and the one everything else is sugar over.
    ```
    adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
        --es operation set-watchface \
-       --ecn component com.avdesign.mfd24/com.avdesign.mfd24.MfdWatchFaceService
+       --ecn component com.avdesign.mfd24.mars/com.avdesign.mfd24.MfdWatchFaceService
    ```
 
 What goes wrong, because it will:
@@ -115,14 +119,14 @@ What goes wrong, because it will:
 For reading, patching, or trusting no binary but your own.
 
 ```
-git clone https://github.com/amorroma1/mfd-24.git
-cd mfd-24
-./gradlew :app:assembleEarthDebug
-adb install -r app/build/outputs/apk/earth/debug/app-earth-debug.apk
+git clone https://github.com/amorroma1/mfd-24-mars.git
+cd mfd-24-mars
+./gradlew :app:assembleMarsDebug
+adb install -r app/build/outputs/apk/mars/debug/app-mars-debug.apk
 ```
 
 You need a JDK 17+ (`JAVA_HOME` pointing at Android Studio's bundled one is enough) and the
-Android SDK. `assembleEarthRelease` builds the release variant; without a signing key configured
+Android SDK. `assembleMarsRelease` builds the release variant; without a signing key configured
 it falls back to the debug keystore so the APK still installs on your own watch.
 
 **The signature is the boundary:** a self-built APK and the GitHub release cannot install over
@@ -145,7 +149,7 @@ pretend it can.
 - **Then install it the ordinary way**, from a computer:
 
   ```
-  adb install -r app-earth-release.apk
+  adb install -r app-mars-release.apk
   ```
 
 **Why not from the watch?** Because Wear OS does not allow it. The install session commits, the
@@ -164,7 +168,7 @@ denial.)*
 - **Settings** live behind a long-press on the face, then the pencil. Everything the face needs
   it asks for there — location for weather, Nadir and the site lock; sensor permissions the moment
   a slot that needs one is chosen. Nothing is requested at install time. The full permission table
-  is in the [README](../README.md#permissions).
+  is in the [README](https://github.com/amorroma1/mfd-24#permissions).
 - **Updates** announce themselves and wait — see [Updating](#updating) above; `adb install -r`
   with the new release always works too. Settings survive either way, except on releases that
   change the settings schema, which is called out in the release notes when it happens.

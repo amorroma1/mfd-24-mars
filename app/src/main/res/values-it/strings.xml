@@ -236,7 +236,6 @@
     <string name="rover_perseverance_sr">Cratere Jezero, Perseverance</string>
     <string name="rover_curiosity_sr">Cratere Gale, Curiosity</string>
     <string name="style_relay_mro_name">Relè MRO</string>
-    <string name="style_relay_odyssey_name">Relè Odyssey</string>
     <string name="style_relay_mex_name">Relè Mars Express</string>
     <string name="style_relay_tgo_name">Relè TGO</string>
     <string name="style_relay_desc">Contato nella linea delle finestre di relè</string>

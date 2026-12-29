@@ -1,19 +1,23 @@
-# MFD-24 installieren
+# MFD-24-Mars installieren
 
 [English](../INSTALL.md) · [Français](INSTALL.fr.md) · **Deutsch** · [Italiano](INSTALL.it.md) · [日本語](INSTALL.ja.md) · [中文](INSTALL.zh.md)
 
-MFD-24 wird auf genau eine Weise verteilt: als signierte `app-earth-release.apk` auf der
-[GitHub-Releases-Seite](https://github.com/amorroma1/mfd-24/releases/latest). Wear OS hat
+*Dies ist die Installationsanleitung des Erd-Zifferblatts mit den Dateinamen und Links des
+Mars-Zifferblatts. Die Schritte sind dieselben. Wo von Wetter oder Ortung die Rede ist, gilt das
+für das Erd-Zifferblatt: MFD-24-Mars fragt weder nach dem Standort noch nach dem Wetter.*
+
+MFD-24-Mars wird auf genau eine Weise verteilt: als signierte `app-mars-release.apk` auf der
+[GitHub-Releases-Seite](https://github.com/amorroma1/mfd-24-mars/releases/latest). Wear OS hat
 keine Sideloading-Oberfläche, also endet jeder Weg unten bei ADB — die Frage ist nur, welche
 Maschine es ausführt. Drei Wege, der einfachste zuerst. Alle brauchen die
 [Entwickleroptionen](#zuerst-die-entwickleroptionen-auf-der-uhr), also dort anfangen.
 
 Benötigt Wear OS 3 oder 4 (API 30–33); Wear OS 5 und neuer lehnen Zifferblätter dieser Art ab —
-siehe [Kompatibilität](README.de.md#kompatibilität) in der README. Gebaut und getragen auf einer
+siehe [Kompatibilität](https://github.com/amorroma1/mfd-24/blob/main/docs/i18n/README.de.md#kompatibilität) in der README. Gebaut und getragen auf einer
 TicWatch Pro 3 Ultra
 (454 × 454); das Layout ist proportional zum Radius, andere runde Displays sollten passen.
 
-## Warum MFD-24 nicht bei Google Play ist
+## Warum MFD-24-Mars nicht bei Google Play ist
 
 Eine Entscheidung, kein Rückstand. Drei Gründe:
 
@@ -53,13 +57,13 @@ nicht Teil dieses Projekts, aber für genau diese Aufgabe weit verbreitet.
 1. Auf dem **Telefon**
    **[Wear Installer 2](https://play.google.com/store/apps/details?id=org.freepoc.wearinstaller2)**
    aus Google Play installieren.
-2. Auf dem **Telefon** `app-earth-release.apk` vom
-   [neuesten Release](https://github.com/amorroma1/mfd-24/releases/latest) laden.
+2. Auf dem **Telefon** `app-mars-release.apk` vom
+   [neuesten Release](https://github.com/amorroma1/mfd-24-mars/releases/latest) laden.
 3. In Wear Installer 2 dem Assistenten folgen: Er fragt nach der IP-Adresse der Uhr und dem
    Kopplungscode — beides steht auf der Uhr unter **Entwickleroptionen → Drahtloses Debugging →
    Gerät koppeln**.
 4. Die geladene APK auswählen und installieren lassen.
-5. Auf der Uhr: langes Drücken auf das aktuelle Zifferblatt, zu **MFD-24** wischen, antippen.
+5. Auf der Uhr: langes Drücken auf das aktuelle Zifferblatt, zu **MFD-24-Mars** wischen, antippen.
 
 **Andere Installer auf dem Telefon erledigen dieselbe Aufgabe.**
 [Bugjaeger Mobile ADB](https://play.google.com/store/apps/details?id=eu.sisik.hackendebug) (von
@@ -78,11 +82,11 @@ Symptomtabelle dort auch hier.
 Der kanonische Weg, über den alles andere nur Zuckerguss ist.
 
 1. Die [Android-Platform-Tools](https://developer.android.com/tools/releases/platform-tools)
-   besorgen (ein kleines Zip; `adb` liegt darin) und `app-earth-release.apk` vom
-   [neuesten Release](https://github.com/amorroma1/mfd-24/releases/latest) laden.
+   besorgen (ein kleines Zip; `adb` liegt darin) und `app-mars-release.apk` vom
+   [neuesten Release](https://github.com/amorroma1/mfd-24-mars/releases/latest) laden.
 2. *(Die zehn Sekunden wert)* Den Download gegen die in den Release-Notizen abgedruckte SHA-256
-   prüfen: `certutil -hashfile app-earth-release.apk SHA256` unter Windows,
-   `shasum -a 256 app-earth-release.apk` unter macOS/Linux.
+   prüfen: `certutil -hashfile app-mars-release.apk SHA256` unter Windows,
+   `shasum -a 256 app-mars-release.apk` unter macOS/Linux.
 3. Auf der Uhr: **Entwickleroptionen → Drahtloses Debugging → Gerät koppeln**. Sie zeigt eine IP
    mit **Kopplungsport** und einen sechsstelligen Code. Solange dieser Dialog offen ist:
 
@@ -95,7 +99,7 @@ Der kanonische Weg, über den alles andere nur Zuckerguss ist.
 
    ```
    adb connect 192.168.1.50:41234
-   adb install -r app-earth-release.apk
+   adb install -r app-mars-release.apk
    ```
 
 5. Zum aktiven Zifferblatt machen — im Zifferblatt-Wähler der Uhr, oder:
@@ -103,7 +107,7 @@ Der kanonische Weg, über den alles andere nur Zuckerguss ist.
    ```
    adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
        --es operation set-watchface \
-       --ecn component com.avdesign.mfd24/com.avdesign.mfd24.MfdWatchFaceService
+       --ecn component com.avdesign.mfd24.mars/com.avdesign.mfd24.MfdWatchFaceService
    ```
 
 Was schiefgehen wird, denn das wird es:
@@ -120,14 +124,14 @@ Was schiefgehen wird, denn das wird es:
 Zum Lesen, Patchen, oder wenn Sie keinem Binary trauen außer Ihrem eigenen.
 
 ```
-git clone https://github.com/amorroma1/mfd-24.git
-cd mfd-24
-./gradlew :app:assembleEarthDebug
-adb install -r app/build/outputs/apk/earth/debug/app-earth-debug.apk
+git clone https://github.com/amorroma1/mfd-24-mars.git
+cd mfd-24-mars
+./gradlew :app:assembleMarsDebug
+adb install -r app/build/outputs/apk/mars/debug/app-mars-debug.apk
 ```
 
 Nötig sind ein JDK 17+ (`JAVA_HOME` auf das von Android Studio mitgelieferte reicht) und das
-Android-SDK. `assembleEarthRelease` baut die Release-Variante; ohne konfigurierten
+Android-SDK. `assembleMarsRelease` baut die Release-Variante; ohne konfigurierten
 Signaturschlüssel fällt sie auf den Debug-Keystore zurück, und die APK lässt sich trotzdem auf
 der eigenen Uhr installieren.
 
@@ -151,7 +155,7 @@ auch nicht so.
 - **Dann ganz normal installieren**, von einem Rechner:
 
   ```
-  adb install -r app-earth-release.apk
+  adb install -r app-mars-release.apk
   ```
 
 **Warum nicht von der Uhr?** Weil Wear OS es nicht zulässt: die Sitzung wird bestätigt, die
@@ -171,7 +175,7 @@ SELinux-Verweigerung scheitert.)*
   was das Zifferblatt braucht, erfragt es dort — die Ortung für Wetter, Nadir und die
   Standortkennung; Sensor-Berechtigungen in dem Moment, in dem ein Slot gewählt wird, der eine
   braucht. Bei der Installation wird nichts angefragt. Die vollständige Berechtigungstabelle steht
-  im [README](README.de.md#permissions).
+  im [README](https://github.com/amorroma1/mfd-24/blob/main/docs/i18n/README.de.md#permissions).
 - **Updates** melden sich und warten — siehe [Aktualisieren](#aktualisieren) oben; `adb install -r`
   mit dem neuen Release funktioniert weiterhin. Die Einstellungen überleben in beiden Fällen,
   außer bei Releases, die das Einstellungsschema ändern, was die Release-Notizen dann ansagen.

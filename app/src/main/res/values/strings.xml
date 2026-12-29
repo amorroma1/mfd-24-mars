@@ -18,7 +18,6 @@
     <string name="rover_perseverance_sub" translatable="false">Perseverance</string>
     <string name="rover_curiosity_sub" translatable="false">Curiosity</string>
     <string name="style_relay_mro_name">MRO relay</string>
-    <string name="style_relay_odyssey_name">Odyssey relay</string>
     <string name="style_relay_mex_name">Mars Express relay</string>
     <string name="style_relay_tgo_name">TGO relay</string>
     <string name="style_relay_desc">Counted into the relay window line</string>
@@ -28,7 +27,6 @@
     <string name="relay_on_sr">Included in the relay windows</string>
     <string name="editor_section_rover">LOCATION</string>
     <string name="editor_label_mro" translatable="false">MRO</string>
-    <string name="editor_label_odyssey" translatable="false">ODYSSEY</string>
     <string name="editor_label_mex" translatable="false">MARS EXPRESS</string>
     <string name="editor_label_tgo" translatable="false">TGO</string>
     <string name="editor_rover_rationale">The dial, the daylight and the comm windows all follow the chosen place: its rover’s sol and clock.</string>

@@ -109,7 +109,7 @@ class MarsCommRepository private constructor(context: Context) {
         val site = rover
         for (sat in SATELLITE_COMMANDS.indices) {
             if (mask and (1 shl sat) == 0) continue
-            if (store.coverageUntil(site, sat) - nowMillis >= MIN_COVERAGE_MILLIS) continue
+            if (store.coverageUntil(site, SATELLITE_COMMANDS[sat]) - nowMillis >= MIN_COVERAGE_MILLIS) continue
             val stop = nowMillis + FETCH_SPAN_MILLIS
             when (HorizonsClient.fetch(
                 SATELLITE_COMMANDS[sat], Rovers.LON_EAST[site], Rovers.LAT[site],
@@ -120,7 +120,7 @@ class MarsCommRepository private constructor(context: Context) {
                         scratchTable, EarthSky.MIN_ELEVATION_DEG, satStart[sat], satEnd[sat],
                     )
                     store.saveWindows(
-                        site, sat, RelayWindows.pack(satStart[sat], satEnd[sat], count),
+                        site, SATELLITE_COMMANDS[sat], RelayWindows.pack(satStart[sat], satEnd[sat], count),
                         scratchTable.timesMillis[scratchTable.count - 1],
                     )
                     Diag.i(
@@ -130,11 +130,12 @@ class MarsCommRepository private constructor(context: Context) {
                 }
 
                 // JPL has no trajectory for these dates — met live with MAVEN, whose published
-                // ephemeris ended 2026-03-01. The spacecraft contributes honest emptiness for a
-                // day rather than holding the whole line in NO EPHEMERIS: the notice is for
-                // "cannot compute", and three orbiters' windows are computed.
+                // ephemeris ended 2026-03-01, and again with Odyssey on 2026-12-07. The spacecraft
+                // contributes honest emptiness for a day rather than holding the whole line in
+                // NO EPHEMERIS: the notice is for "cannot compute", and the others' windows are
+                // computed.
                 HorizonsClient.NO_COVERAGE -> {
-                    store.saveWindows(site, sat, "", nowMillis + NO_DATA_RECHECK_MILLIS)
+                    store.saveWindows(site, SATELLITE_COMMANDS[sat], "", nowMillis + NO_DATA_RECHECK_MILLIS)
                     Diag.i(TAG, "relay ${SATELLITE_COMMANDS[sat]}: no trajectory published")
                 }
 
@@ -160,8 +161,9 @@ class MarsCommRepository private constructor(context: Context) {
                 continue
             }
             enabled++
-            satCounts[sat] = RelayWindows.unpack(store.windows(site, sat), satStart[sat], satEnd[sat])
-            if (store.coverageUntil(site, sat) <= nowMillis) valid = false
+            val id = SATELLITE_COMMANDS[sat]
+            satCounts[sat] = RelayWindows.unpack(store.windows(site, id), satStart[sat], satEnd[sat])
+            if (store.coverageUntil(site, id) <= nowMillis) valid = false
         }
         if (enabled == 0) {
             // Nothing enabled is an operator's choice, not a failure: no line and no notice.
@@ -175,11 +177,15 @@ class MarsCommRepository private constructor(context: Context) {
     companion object {
         private const val TAG = "MarsCommRepository"
 
-        /** The schema's own default: MRO, Odyssey and TGO on, Mars Express off. */
-        const val ALL_RELAYS: Int = 0b1011
+        /** The schema's own default: MRO and TGO on, Mars Express off. */
+        const val ALL_RELAYS: Int = 0b101
 
-        /** Horizons ids, in [com.avdesign.mfd24.style.StyleSchema.RELAY_SETTINGS] order. */
-        val SATELLITE_COMMANDS = arrayOf("-74", "-53", "-41", "-143")
+        /**
+         * Horizons ids, in [com.avdesign.mfd24.style.StyleSchema.RELAY_SETTINGS] order: MRO,
+         * Mars Express, TGO. The cache is keyed by these, not by position, so the list can lose
+         * a spacecraft without one orbiter's passes being read as another's.
+         */
+        val SATELLITE_COMMANDS = arrayOf("-74", "-41", "-143")
 
         /** Refetch when the cache's future coverage falls below this. */
         const val MIN_COVERAGE_MILLIS: Long = 6 * 3_600_000L
@@ -201,6 +207,10 @@ class MarsCommRepository private constructor(context: Context) {
                 instance ?: MarsCommRepository(context.applicationContext).also {
                     it.refreshLocal(System.currentTimeMillis())
                     instance = it
+                    // A process that starts with nothing to draw asks now: after an update that
+                    // dropped the cache, or a day switched off, the six-hourly run is hours of
+                    // NO EPHEMERIS away. With tables on file this is not reached.
+                    if (!it.state.relayValid) MarsEphemerisWorker.fetchNow(it.appContext)
                 }
             }
     }

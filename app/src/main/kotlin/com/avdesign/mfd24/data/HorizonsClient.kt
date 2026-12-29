@@ -27,7 +27,7 @@ class HorizonsTable(maxRows: Int = 1024) {
 
 /**
  * The relay orbiters' ephemerides, from JPL Horizons — the one thing on this face no local
- * arithmetic can produce: MRO and Odyssey fly maintained orbits, corrected from the ground, so
+ * arithmetic can produce: MRO and TGO fly maintained orbits, corrected from the ground, so
  * their future positions are a download, not a formula. The API needs no key and answers a
  * fixed-step observer table; elevations are parsed numerically and thresholded by the caller,
  * so what "visible" means lives in exactly one constant shared with the direct-to-Earth line.

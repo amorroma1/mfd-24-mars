@@ -1,12 +1,14 @@
-# 安装 MFD-24
+# 安装 MFD-24-Mars
 
 [English](../INSTALL.md) · [Français](INSTALL.fr.md) · [Deutsch](INSTALL.de.md) · [Italiano](INSTALL.it.md) · [日本語](INSTALL.ja.md) · **中文**
 
-MFD-24 只有一种分发方式:[GitHub 发布页](https://github.com/amorroma1/mfd-24/releases/latest)上带签名的 `app-earth-release.apk`。Wear OS 没有侧载界面,所以下面每条路线最终都落在 ADB 上 —— 唯一的问题是由哪台机器来运行它。三条路线,从最简单的开始。全部都需要先打开[开发者选项](#第一步手表上的开发者选项),从那里开始。
+*这是地球表盘的安装指南，文件名和链接已换成火星表盘的。步骤相同。文中提到气象或定位的地方说的是地球表盘：MFD-24-Mars 既不索取位置，也不索取气象。*
 
-需要 Wear OS 3 或 4（API 30–33）；Wear OS 5 及更新版本不接受此类表盘，见 README 的[兼容性](README.zh.md#兼容性)。在 TicWatch Pro 3 Ultra(454 × 454)上开发并佩戴;布局按半径等比缩放,其他圆形屏幕应该也没问题。
+MFD-24-Mars 只有一种分发方式:[GitHub 发布页](https://github.com/amorroma1/mfd-24-mars/releases/latest)上带签名的 `app-mars-release.apk`。Wear OS 没有侧载界面,所以下面每条路线最终都落在 ADB 上 —— 唯一的问题是由哪台机器来运行它。三条路线,从最简单的开始。全部都需要先打开[开发者选项](#第一步手表上的开发者选项),从那里开始。
 
-## 为什么 MFD-24 不上架 Google Play
+需要 Wear OS 3 或 4（API 30–33）；Wear OS 5 及更新版本不接受此类表盘，见 README 的[兼容性](https://github.com/amorroma1/mfd-24/blob/main/docs/i18n/README.zh.md#兼容性)。在 TicWatch Pro 3 Ultra(454 × 454)上开发并佩戴;布局按半径等比缩放,其他圆形屏幕应该也没问题。
+
+## 为什么 MFD-24-Mars 不上架 Google Play
 
 这是一个决定,不是待办事项。三个理由:
 
@@ -27,10 +29,10 @@ MFD-24 只有一种分发方式:[GitHub 发布页](https://github.com/amorroma1/
 最平缓的路线:一款免费的 Android 手机应用,替你完成 ADB 握手,并把每一步显示在屏幕上。它是第三方免费软件(Wear Installer 2,作者 Malcolm Bryant / freepoc)—— 不属于本项目,但正是干这件事的常用工具。
 
 1. 在**手机**上从 Google Play 安装 **[Wear Installer 2](https://play.google.com/store/apps/details?id=org.freepoc.wearinstaller2)**。
-2. 在**手机**上从[最新发布](https://github.com/amorroma1/mfd-24/releases/latest)下载 `app-earth-release.apk`。
+2. 在**手机**上从[最新发布](https://github.com/amorroma1/mfd-24-mars/releases/latest)下载 `app-mars-release.apk`。
 3. 在 Wear Installer 2 中跟随向导:它会询问手表的 IP 地址和配对码 —— 两者都在手表的**开发者选项 → 无线调试 → 配对新设备**里。
 4. 指向下载好的 APK,让它完成安装。
-5. 在手表上:长按当前表盘,滑到 **MFD-24**,点它。
+5. 在手表上:长按当前表盘,滑到 **MFD-24-Mars**,点它。
 
 **其他手机端安装工具干的是同一件事。**
 [Bugjaeger Mobile ADB](https://play.google.com/store/apps/details?id=eu.sisik.hackendebug)(作者 Roman Sisik)是手机上的通用 ADB 客户端:在它的设备界面里通过 Wi-Fi 与手表配对并连接,再在 **Packages** 标签页中选中存在手机上的 APK,安装到手表。一份带截图的分步说明,虽是为另一款手表应用写的,但对本表盘完全一样:[用 Bugjaeger 安装 Wear OS 应用](https://informer.notion.site/How-to-install-Informer-on-your-watch-using-Bugjaeger-695b267278554ea59d851d723043f88c)。关于在 Wear OS 上侧载的通用讲解,含开发者选项的步骤和 Wear Installer:[9to5Google 的指南](https://9to5google.com/2021/04/17/install-sideload-wear-os-apps/)。无论用哪个工具,它都是路线 2 的 ADB 换了一副更友好的面孔,所以那里的症状表同样适用。
@@ -39,8 +41,8 @@ MFD-24 只有一种分发方式:[GitHub 发布页](https://github.com/amorroma1/
 
 正统路线,其余一切不过是它的糖衣。
 
-1. 获取 [Android platform-tools](https://developer.android.com/tools/releases/platform-tools)(一个小 zip,`adb` 就在里面),并从[最新发布](https://github.com/amorroma1/mfd-24/releases/latest)下载 `app-earth-release.apk`。
-2. *(这十秒钟值得)* 用发布说明中印着的 SHA-256 校验下载文件:Windows 上 `certutil -hashfile app-earth-release.apk SHA256`,macOS/Linux 上 `shasum -a 256 app-earth-release.apk`。
+1. 获取 [Android platform-tools](https://developer.android.com/tools/releases/platform-tools)(一个小 zip,`adb` 就在里面),并从[最新发布](https://github.com/amorroma1/mfd-24-mars/releases/latest)下载 `app-mars-release.apk`。
+2. *(这十秒钟值得)* 用发布说明中印着的 SHA-256 校验下载文件:Windows 上 `certutil -hashfile app-mars-release.apk SHA256`,macOS/Linux 上 `shasum -a 256 app-mars-release.apk`。
 3. 在手表上:**开发者选项 → 无线调试 → 配对新设备**。它会显示 IP、**配对端口**和六位配对码。趁该对话框还开着:
 
    ```
@@ -51,7 +53,7 @@ MFD-24 只有一种分发方式:[GitHub 发布页](https://github.com/amorroma1/
 
    ```
    adb connect 192.168.1.50:41234
-   adb install -r app-earth-release.apk
+   adb install -r app-mars-release.apk
    ```
 
 5. 把它设为当前表盘 —— 在手表自己的表盘选择器里选,或者:
@@ -59,7 +61,7 @@ MFD-24 只有一种分发方式:[GitHub 发布页](https://github.com/amorroma1/
    ```
    adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
        --es operation set-watchface \
-       --ecn component com.avdesign.mfd24/com.avdesign.mfd24.MfdWatchFaceService
+       --ecn component com.avdesign.mfd24.mars/com.avdesign.mfd24.MfdWatchFaceService
    ```
 
 会出什么问题(一定会出):
@@ -76,13 +78,13 @@ MFD-24 只有一种分发方式:[GitHub 发布页](https://github.com/amorroma1/
 为了阅读、修改,或者除了自己的二进制谁都不信。
 
 ```
-git clone https://github.com/amorroma1/mfd-24.git
-cd mfd-24
-./gradlew :app:assembleEarthDebug
-adb install -r app/build/outputs/apk/earth/debug/app-earth-debug.apk
+git clone https://github.com/amorroma1/mfd-24-mars.git
+cd mfd-24-mars
+./gradlew :app:assembleMarsDebug
+adb install -r app/build/outputs/apk/mars/debug/app-mars-debug.apk
 ```
 
-需要 JDK 17+(把 `JAVA_HOME` 指向 Android Studio 自带的即可)和 Android SDK。`assembleEarthRelease` 构建发布变体;未配置签名密钥时会回落到调试密钥库,APK 仍能装到你自己的手表上。
+需要 JDK 17+(把 `JAVA_HOME` 指向 Android Studio 自带的即可)和 Android SDK。`assembleMarsRelease` 构建发布变体;未配置签名密钥时会回落到调试密钥库,APK 仍能装到你自己的手表上。
 
 **签名就是边界:** 自编译的 APK 和 GitHub 发布版无法互相覆盖安装,因为 Android 要求更新共享同一把签名密钥。跨越意味着先卸载 —— 设置、值更状态和日志会随卸载一起消失。选一条道 —— 佩戴用发布版,折腾用自己的构建 —— 然后待在那条道上。
 
@@ -96,7 +98,7 @@ adb install -r app/build/outputs/apk/earth/debug/app-earth-debug.apk
 - **然后照常从电脑安装:**
 
   ```
-  adb install -r app-earth-release.apk
+  adb install -r app-mars-release.apk
   ```
 
 **为什么不能从手表装?** 因为 Wear OS 不允许:会话提交后,平台请求确认,而它自带的安装器回答 *「Install/Uninstall actions not supported on Wear」* —— 在 API 30 模拟器和运行 Wear 3.5 的 TicWatch Pro 3 Ultra 上均已验证。所有绕路对普通应用都是关闭的,所以过去放在这里的那个按钮是一个不可能起作用的按钮,旁边那堵更新说明的墙则是 1.2 英寸屏幕上的一堵文字墙。两者都已移除;取而代之的是二维码。
@@ -105,6 +107,6 @@ adb install -r app/build/outputs/apk/earth/debug/app-earth-debug.apk
 
 ## 安装之后
 
-- **设置**藏在长按表盘、再点铅笔之后。表盘需要的一切都在那里索取 —— 气象、天底和站点锁定所需的定位;在选择需要权限的读数插槽的那一刻索取传感器权限。安装时什么都不要。完整的权限表在 [README](README.zh.md#permissions)。
+- **设置**藏在长按表盘、再点铅笔之后。表盘需要的一切都在那里索取 —— 气象、天底和站点锁定所需的定位;在选择需要权限的读数插槽的那一刻索取传感器权限。安装时什么都不要。完整的权限表在 [README](https://github.com/amorroma1/mfd-24/blob/main/docs/i18n/README.zh.md#permissions)。
 - **更新**会自己找上门 —— 见上文[更新](#更新);用新发布版跑 `adb install -r` 也永远可行。两种方式设置都会保留,除非该发布改动了设置模式,而那种情况发布说明会明说。
 - **没有伴侣应用,没有账号。** APK 就是产品的全部。

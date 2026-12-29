@@ -116,4 +116,12 @@ class AmbientPulseTest {
         assertTrue(SensorSlots.STALE_MILLIS >= 3 * 60_000L)
         assertTrue(SensorSlots.FRESH_MILLIS < 60_000L)
     }
+
+    @Test
+    fun `110 is the sensor making up its mind, not a pulse`() {
+        assertFalse(SensorSlots.acceptPulse(110))
+        assertTrue(SensorSlots.acceptPulse(109))
+        assertTrue(SensorSlots.acceptPulse(111))
+        assertTrue(SensorSlots.acceptPulse(72))
+    }
 }

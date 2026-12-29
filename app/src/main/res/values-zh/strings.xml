@@ -236,7 +236,6 @@
     <string name="rover_perseverance_sr">耶泽罗陨击坑，毅力号</string>
     <string name="rover_curiosity_sr">盖尔陨击坑，好奇号</string>
     <string name="style_relay_mro_name">MRO 中继</string>
-    <string name="style_relay_odyssey_name">奥德赛中继</string>
     <string name="style_relay_mex_name">火星快车中继</string>
     <string name="style_relay_tgo_name">TGO 中继</string>
     <string name="style_relay_desc">计入中继窗口线</string>

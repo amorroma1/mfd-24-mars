@@ -200,7 +200,8 @@ class MfdRenderer(
     /**
      * Enabled relay satellites, a bitmask in [StyleSchema.RELAY_SETTINGS] order. Held here so a
      * style change can reach the ephemeris side the same way the weather switch reaches the
-     * telemetry side; the renderer itself never reads it.
+     * telemetry side; the renderer itself never reads it. Starts on a value no three switches
+     * can make, so the first style read always hands the real mask across.
      */
     @Volatile
     private var relayMask: Int = 0xF
@@ -1110,7 +1111,7 @@ class MfdRenderer(
             )
         }
 
-        // The comm lines ride the tick ring's edges, in both draw modes — the windows are what
+        // The comm lines flank the minute scale, in both draw modes — the windows are what
         // this instrument is for, and ambient is exactly when a wrist gets glanced at. Counts
         // are zero on any world but Mars, so the calls cost nothing elsewhere.
         if (commDteArcCount > 0 || commRelayArcCount > 0) {
@@ -1123,11 +1124,11 @@ class MfdRenderer(
                 geometry.commStrokeWidth
             }
             commWindowLayer.draw(
-                canvas, geometry.commInnerTrack, p.commWindow, dteStroke,
+                canvas, geometry.commDteTrack, p.commWindow, dteStroke,
                 commDteAngles, commDteArcCount,
             )
             commWindowLayer.draw(
-                canvas, geometry.commOuterTrack, p.commWindow, geometry.commStrokeWidth,
+                canvas, geometry.commRelayTrack, p.commWindow, geometry.commStrokeWidth,
                 commRelayAngles, commRelayArcCount,
             )
         }

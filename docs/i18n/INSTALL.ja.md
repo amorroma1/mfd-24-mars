@@ -1,12 +1,14 @@
-# MFD-24 のインストール
+# MFD-24-Mars のインストール
 
 [English](../INSTALL.md) · [Français](INSTALL.fr.md) · [Deutsch](INSTALL.de.md) · [Italiano](INSTALL.it.md) · **日本語** · [中文](INSTALL.zh.md)
 
-MFD-24 の配布方法はひとつだけ。[GitHub のリリースページ](https://github.com/amorroma1/mfd-24/releases/latest)にある署名済み `app-earth-release.apk` です。Wear OS にはサイドロード用の UI がないため、以下のどのルートも最後は ADB に行き着きます — 問題はどのマシンで実行するかだけ。ルートは三つ、簡単な順です。どれも[開発者向けオプション](#まず時計側の開発者向けオプション)が必要なので、そこから始めてください。
+*これは地球の文字盤のインストールガイドに、火星の文字盤のファイル名とリンクを当てはめたものです。手順は同じです。気象や位置情報に触れている箇所は地球の文字盤の話で、MFD-24-Mars は位置も気象も求めません。*
 
-Wear OS 3 または 4（API 30–33）が必要です。Wear OS 5 以降はこの種の文字盤を受け付けません（README の[互換性](README.ja.md#互換性)を参照）。TicWatch Pro 3 Ultra(454 × 454)で開発・着用していますが、レイアウトは半径に比例するため、他の円形画面でも問題ないはずです。
+MFD-24-Mars の配布方法はひとつだけ。[GitHub のリリースページ](https://github.com/amorroma1/mfd-24-mars/releases/latest)にある署名済み `app-mars-release.apk` です。Wear OS にはサイドロード用の UI がないため、以下のどのルートも最後は ADB に行き着きます — 問題はどのマシンで実行するかだけ。ルートは三つ、簡単な順です。どれも[開発者向けオプション](#まず時計側の開発者向けオプション)が必要なので、そこから始めてください。
 
-## なぜ MFD-24 は Google Play にないのか
+Wear OS 3 または 4（API 30–33）が必要です。Wear OS 5 以降はこの種の文字盤を受け付けません（README の[互換性](https://github.com/amorroma1/mfd-24/blob/main/docs/i18n/README.ja.md#互換性)を参照）。TicWatch Pro 3 Ultra(454 × 454)で開発・着用していますが、レイアウトは半径に比例するため、他の円形画面でも問題ないはずです。
+
+## なぜ MFD-24-Mars は Google Play にないのか
 
 意図した決定であり、未対応の宿題ではありません。理由は三つ:
 
@@ -27,10 +29,10 @@ Wear OS 3 または 4（API 30–33）が必要です。Wear OS 5 以降はこ�
 いちばん穏やかなルート。ADB のハンドシェイクを代行し、各手順を画面に示してくれる無料の Android アプリです。サードパーティ製フリーウェア(Wear Installer 2、Malcolm Bryant / freepoc 作)であり、本プロジェクトの一部ではありませんが、まさにこの用途で広く使われています。
 
 1. **スマートフォン**に Google Play から **[Wear Installer 2](https://play.google.com/store/apps/details?id=org.freepoc.wearinstaller2)** をインストールします。
-2. **スマートフォン**で[最新リリース](https://github.com/amorroma1/mfd-24/releases/latest)から `app-earth-release.apk` をダウンロードします。
+2. **スマートフォン**で[最新リリース](https://github.com/amorroma1/mfd-24-mars/releases/latest)から `app-mars-release.apk` をダウンロードします。
 3. Wear Installer 2 のウィザードに従います。時計の IP アドレスとペアリングコードを求められます — どちらも時計の**開発者向けオプション → ワイヤレスデバッグ → 新しいデバイスとペア設定**にあります。
 4. ダウンロードした APK を指定してインストールさせます。
-5. 時計側:現在の文字盤を長押しし、**MFD-24** までスワイプしてタップします。
+5. 時計側:現在の文字盤を長押しし、**MFD-24-Mars** までスワイプしてタップします。
 
 **ほかのスマートフォン側インストーラーでも同じことができます。**
 [Bugjaeger Mobile ADB](https://play.google.com/store/apps/details?id=eu.sisik.hackendebug)(Roman Sisik 作)はスマートフォン用の汎用 ADB クライアントです。そのデバイス画面から Wi-Fi 経由で時計とペアリングして接続し、**Packages** タブでスマートフォンに保存した APK を選んで時計へインストールします。スクリーンショット付きの手順解説で、別の時計アプリ向けに書かれたものですが本アプリでもまったく同じです:[Bugjaeger で Wear OS アプリをインストールする](https://informer.notion.site/How-to-install-Informer-on-your-watch-using-Bugjaeger-695b267278554ea59d851d723043f88c)。Wear OS へのサイドロード全般の解説で、開発者向けオプションの手順と Wear Installer を扱ったもの:[9to5Google のガイド](https://9to5google.com/2021/04/17/install-sideload-wear-os-apps/)。ツールが何であれ、それはルート 2 の ADB に親しみやすい顔をつけたものなので、そこにある症状の表がそのまま当てはまります。
@@ -39,8 +41,8 @@ Wear OS 3 または 4（API 30–33）が必要です。Wear OS 5 以降はこ�
 
 正統ルート。ほかのすべてはこれの糖衣にすぎません。
 
-1. [Android platform-tools](https://developer.android.com/tools/releases/platform-tools)(小さな zip で、中に `adb` が入っています)を入手し、[最新リリース](https://github.com/amorroma1/mfd-24/releases/latest)から `app-earth-release.apk` をダウンロードします。
-2. *(10 秒の価値はあります)* ダウンロードをリリースノート記載の SHA-256 と照合します。Windows では `certutil -hashfile app-earth-release.apk SHA256`、macOS/Linux では `shasum -a 256 app-earth-release.apk`。
+1. [Android platform-tools](https://developer.android.com/tools/releases/platform-tools)(小さな zip で、中に `adb` が入っています)を入手し、[最新リリース](https://github.com/amorroma1/mfd-24-mars/releases/latest)から `app-mars-release.apk` をダウンロードします。
+2. *(10 秒の価値はあります)* ダウンロードをリリースノート記載の SHA-256 と照合します。Windows では `certutil -hashfile app-mars-release.apk SHA256`、macOS/Linux では `shasum -a 256 app-mars-release.apk`。
 3. 時計側:**開発者向けオプション → ワイヤレスデバッグ → 新しいデバイスとペア設定**。IP と**ペアリング用ポート**、6 桁のコードが表示されます。そのダイアログが開いている間に:
 
    ```
@@ -51,7 +53,7 @@ Wear OS 3 または 4（API 30–33）が必要です。Wear OS 5 以降はこ�
 
    ```
    adb connect 192.168.1.50:41234
-   adb install -r app-earth-release.apk
+   adb install -r app-mars-release.apk
    ```
 
 5. アクティブな文字盤にします — 時計の文字盤ピッカーで選ぶか、次を実行:
@@ -59,7 +61,7 @@ Wear OS 3 または 4（API 30–33）が必要です。Wear OS 5 以降はこ�
    ```
    adb shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE \
        --es operation set-watchface \
-       --ecn component com.avdesign.mfd24/com.avdesign.mfd24.MfdWatchFaceService
+       --ecn component com.avdesign.mfd24.mars/com.avdesign.mfd24.MfdWatchFaceService
    ```
 
 うまくいかないとき(必ず一度は起きます):
@@ -76,13 +78,13 @@ Wear OS 3 または 4（API 30–33）が必要です。Wear OS 5 以降はこ�
 読むため、手を入れるため、あるいは自分のバイナリしか信じないために。
 
 ```
-git clone https://github.com/amorroma1/mfd-24.git
-cd mfd-24
-./gradlew :app:assembleEarthDebug
-adb install -r app/build/outputs/apk/earth/debug/app-earth-debug.apk
+git clone https://github.com/amorroma1/mfd-24-mars.git
+cd mfd-24-mars
+./gradlew :app:assembleMarsDebug
+adb install -r app/build/outputs/apk/mars/debug/app-mars-debug.apk
 ```
 
-JDK 17 以降(`JAVA_HOME` を Android Studio 同梱のものに向ければ十分)と Android SDK が必要です。`assembleEarthRelease` はリリースバリアントをビルドします。署名鍵が未設定ならデバッグ用キーストアにフォールバックし、それでも自分の時計にはインストールできます。
+JDK 17 以降(`JAVA_HOME` を Android Studio 同梱のものに向ければ十分)と Android SDK が必要です。`assembleMarsRelease` はリリースバリアントをビルドします。署名鍵が未設定ならデバッグ用キーストアにフォールバックし、それでも自分の時計にはインストールできます。
 
 **署名が境界です。** 自前ビルドの APK と GitHub のリリースは互いに上書きインストールできません。Android は更新に同じ署名鍵を要求するからです。乗り換えるにはまずアンインストールが必要で、設定・当直状態・日誌も一緒に消えます。レーンを選んでください — 着用にはリリース、いじるには自前ビルド — そしてそこに留まること。
 
@@ -96,7 +98,7 @@ JDK 17 以降(`JAVA_HOME` を Android Studio 同梱のものに向ければ十�
 - **あとは普通に、PC から入れます:**
 
   ```
-  adb install -r app-earth-release.apk
+  adb install -r app-mars-release.apk
   ```
 
 **なぜ時計からではないのか。** Wear OS が許さないからです。セッションは通り、プラットフォームが確認を求め、その純正インストーラーが *「Install/Uninstall actions not supported on Wear」* と答えます——API 30 エミュレーターと Wear 3.5 の TicWatch Pro 3 Ultra で確認済み。抜け道はすべて通常のアプリには閉じています。だから、かつてここにあったボタンは動きようのないボタンであり、その横のリリースノートの壁は 1.2 インチ画面の上の文字の壁でした。どちらもなくなり、代わりに QR コードが入りました。
@@ -105,6 +107,6 @@ JDK 17 以降(`JAVA_HOME` を Android Studio 同梱のものに向ければ十�
 
 ## インストール後
 
-- **設定**は文字盤の長押し → 鉛筆アイコンの先にあります。文字盤が必要とするものはすべてそこで求められます — 気象・ナディア・地点ロックのための測位、権限が要る読み出しをスロットに選んだ瞬間のセンサー権限。インストール時には何も要求されません。権限の全表は [README](README.ja.md#permissions) にあります。
+- **設定**は文字盤の長押し → 鉛筆アイコンの先にあります。文字盤が必要とするものはすべてそこで求められます — 気象・ナディア・地点ロックのための測位、権限が要る読み出しをスロットに選んだ瞬間のセンサー権限。インストール時には何も要求されません。権限の全表は [README](https://github.com/amorroma1/mfd-24/blob/main/docs/i18n/README.ja.md#permissions) にあります。
 - **更新**は自動で知らせてくれます — 上の[更新](#更新)を参照。新しいリリースでの `adb install -r` も常に有効です。設定はどちらでも生き残ります。ただし設定スキーマを変えるリリースは例外で、その場合はリリースノートに明記されます。
 - **コンパニオンアプリなし、アカウントなし。** APK が製品のすべてです。

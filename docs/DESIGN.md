@@ -1022,15 +1022,15 @@ angle hangs up to ±50 minutes (Mars's equation of time) clear of its own band a
 reading as a defect. And the compass claim the Earth mark earns its keep by is empty on Mars:
 nobody on this side of the link can point the dial at that sun.
 
-**Two comm lines hug the hour-tick ring**, both in the palette's third hue (the incident marks'
-own rule), separating by radius because a fourth blue-free hue does not exist. The **inner**
-line is the direct-to-Earth window: Earth above 10° at the crater, computed offline
+**Two comm lines flank the minute scale**, both in the palette's third hue (the incident marks'
+own rule), separating by radius because a fourth blue-free hue does not exist. The **outer**
+line is the dial's own outermost ring, 0.985 r, lit for the direct-to-Earth window: Earth above 10° at the crater, computed offline
 (`astro/EarthSky`, Standish elements, the Mars–Earth vector rotated into the IAU Mars frame,
 hour angle anchored through the sun so frame zero-point errors cancel). Checked against JPL
-Horizons for Jezero: within 0.17° of elevation and 0.1 s of light time. The **outer** line is the
-relay passes from JPL Horizons observer tables fetched six-hourly, cached per crater and per
-orbiter in device-protected storage. MRO, Odyssey and TGO count by default; **Mars Express** is
-offered and off, because it relays less often.
+Horizons for Jezero: within 0.17° of elevation and 0.1 s of light time. The **inner** line, at
+0.915 r between the cardinal tips and the minute ticks, is the relay passes from JPL Horizons observer tables fetched six-hourly, cached per crater and per
+orbiter in device-protected storage. MRO and TGO count by default; **Mars Express** is offered
+and off, because it relays less often.
 Validity is per instant, not per fetch: the union is drawn only while every enabled orbiter's
 table reaches past now, and otherwise the readout says `NO EPHEMERIS` in the sol row's slot.
 "No ephemeris for target" is its own parse answer, contributing honest emptiness rather than
@@ -1040,6 +1040,13 @@ blocking the line.
 declared over in June 2026; Horizons publishes nothing for it past 1 March 2026. A switch for an
 orbiter that cannot pass is a row that changes nothing, which is the one kind of setting this
 project does not keep.
+
+**Mars Odyssey went the same way in 0.2.2.** It ran out of propellant and was shut down on
+7 December 2026, after twenty-five years; Horizons answers "no ephemeris" for it past that day.
+The face had already taken that answer as emptiness, so MRO and TGO went on being drawn, but the
+row was removed for MAVEN's reason. The cache is keyed by the orbiter's Horizons id since then, not
+by its place in the list, so a list that loses a spacecraft cannot hand one orbiter's passes to
+its neighbour.
 
 Two platform facts paid for on first contact: Horizons wants Mars site longitude west-positive
 with planetographic latitude, and JPL's certificate chains to Sectigo Root R46, newer than the
@@ -1057,7 +1064,10 @@ no forecast is ever asked for), the site lock and the POI index, the time-zone g
 from the APK, and CI asserts the absence), the sun and moon marks, `ASTRO COMPASS`, the unit rows.
 The duty arc stays on the Earth face's track at 0.760 r: an earlier build moved it inside to
 0.605 r, and after 2.9.0 brought the readout rows to a single pitch it ran into the duty, battery
-and status rows. Everything else — vigilance, the incident record, the export, the drums — is the
+and status rows. Until 0.2.2 the direct-to-Earth line lay on the hour ticks' root beside it, half
+a pixel from the arc's outer edge, and a watch crossing a window drew one two-coloured stroke; the
+line moved out to the outer ring, so the arc is where the Earth face has it and both comm lines
+read in one place, either side of the minute scale. Everything else — vigilance, the incident record, the export, the drums — is the
 same instrument in the crater's time. The release check asks `amorroma1/mfd-24-mars`, from the
 flavor's own `UPDATE_REPO`.
 

@@ -59,6 +59,13 @@ import java.util.concurrent.TimeUnit
  * minutes that were never going to lock cost half what they did. Dashes on the move are the
  * honest answer — a wrist in motion gives this sensor nothing, whoever is asking.
  *
+ * ### 110 is not a pulse
+ * The PAH8137 reports exactly 110 bpm while it is still deciding whether it sees a heartbeat or
+ * the wrist's own movement — Mobvoi support's own explanation, on their forum, and the value
+ * stuck there on several TicWatch models. A window ends on the first plausible reading, which
+ * made 110 a favourite, so [acceptPulse] never takes it, in a window or with the screen on. A
+ * heart that really beats at 110 reads 109 or 111 a second later.
+ *
  * ### Where the step count comes from
  * From the platform, when the platform will give it: [DailySteps] subscribes to Health Services'
  * own `DAILY_STEPS`, which is the figure the rest of the watch shows and is accumulated whether or
@@ -168,6 +175,7 @@ class SensorSlots(context: Context) : SensorEventListener {
             // wide enough to be a filter against the sensor rather than a judgement of the wearer.
             val bpm = event.values[0].toInt()
             if (!IncidentLog.plausibleBpm(bpm)) return
+            if (!acceptPulse(bpm)) return
             state.heartRate = bpm
             pulseReadAt = SystemClock.elapsedRealtime()
             missedWindows = 0
@@ -455,6 +463,8 @@ class SensorSlots(context: Context) : SensorEventListener {
                 // A zero or a negative is the sensor saying it has not locked on, not a pulse of
                 // zero. Left as no reading, so the dial keeps showing dashes rather than a corpse.
                 val bpm = event.values[0].toInt()
+                // The sensor's "still deciding" value is not shown; see acceptPulse.
+                if (!acceptPulse(bpm)) return
                 state.heartRate = if (bpm > 0) bpm else NO_READING
                 if (bpm > 0) {
                     pulseReadAt = SystemClock.elapsedRealtime()
@@ -622,6 +632,15 @@ class SensorSlots(context: Context) : SensorEventListener {
          * all, because raising it to look is what resets the count.
          */
         const val BACKOFF_MILLIS: Long = 15 * 60_000L
+
+        /**
+         * Whether a plausible reading is a pulse. Anything but [SENSOR_UNDECIDED_BPM] is, and
+         * that value never: see the class KDoc.
+         */
+        fun acceptPulse(bpm: Int): Boolean = bpm != SENSOR_UNDECIDED_BPM
+
+        /** What the PAH8137 reports before it has decided; see the class KDoc. */
+        const val SENSOR_UNDECIDED_BPM = 110
 
         /** Whether the reading on the dial has stopped being true. Never, for a dial with none. */
         fun stale(nowElapsed: Long, readingElapsed: Long): Boolean =

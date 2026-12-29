@@ -35,7 +35,9 @@ class StyleSchemaWorldTest {
     fun `mars trades weather, the sky marks and units for the rover and the relays`() {
         val ids = StyleSchema.settingIds(PlanetMode.MARS).map { it.toString() }
         assertTrue(ids.contains("rover"))
-        assertTrue(ids.containsAll(listOf("relay_mro", "relay_odyssey", "relay_mex", "relay_tgo")))
+        assertTrue(ids.containsAll(listOf("relay_mro", "relay_mex", "relay_tgo")))
+        // Mars Odyssey was shut down on 7 December 2026: a switch for it would change nothing.
+        assertFalse(ids.contains("relay_odyssey"))
         // No solar mark either: on a mean-time dial the only sun that touches the band's edges
         // at the physical sunrise and sunset is the hour hand itself.
         for (removed in listOf(

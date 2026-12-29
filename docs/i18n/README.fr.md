@@ -13,7 +13,7 @@ C'est une application séparée qui s'installe **à côté** de [MFD-24](https:/
 le cadran terrestre, à partir du même arbre source. Le minuteur de quart, le dispositif d'homme
 mort et le journal des incidents viennent avec, inchangés, à l'heure du rover.
 
-| Cratère Jezero, sol 2041, matin |
+| Cratère Jezero, sol 2082, peu après minuit, quart en cours |
 |---|
 | ![](../screenshots/mars.png) |
 
@@ -21,18 +21,27 @@ mort et le journal des incidents viennent avec, inchangés, à l'heure du rover.
 moyen local** (Local Mean Solar Time) de Jezero. Un sol dure 24 h 39 min 35 s, et l'échelle
 s'étire avec lui. La bande ombrée est la lumière du jour du sol. La pointe de l'aiguille est la
 place du soleil dans son arc diurne : elle entre dans la bande au lever physique du soleil et en
-sort au coucher physique, il n'y a donc pas de marque solaire séparée. Les lignes vertes autour de
-l'anneau des graduations sont les fenêtres de liaison.*
+sort au coucher physique, il n'y a donc pas de marque solaire séparée. Les lignes vertes de part
+et d'autre de l'échelle des minutes sont les fenêtres de liaison : l'anneau extérieur, c'est la
+Terre dans le ciel du rover ; la ligne à l'intérieur de l'échelle, les passages des orbiteurs. L'arc rouge est le quart en cours.*
 
 **Wear OS 3 et 4 (API 30–33)**, comme le cadran terrestre. Conçu et porté sur une TicWatch Pro 3
-Ultra (454 × 454).
+Ultra (454 × 454). **Wear OS 5 et les versions suivantes refusent les cadrans de ce type** : voir
+[Compatibilité](https://github.com/amorroma1/mfd-24/blob/main/docs/i18n/README.fr.md#compatibilité) dans le README du cadran terrestre.
 
 *Ni outil de mission, ni dispositif médical, ni substitut d'un équipement certifié. Fourni tel
 quel, sous GPL.*
 
+**[Télécharger l'APK →](https://github.com/amorroma1/mfd-24-mars/releases/latest)** · **[Guide d'installation →](INSTALL.fr.md)**
+
 ---
 
 ## L'essentiel
+
+**Le cadran se lit de l'extérieur vers l'intérieur, de la Terre jusqu'à vous.** L'anneau extérieur
+est la Terre dans le ciel du rover ; viennent ensuite l'échelle des minutes, les passages des
+orbiteurs, la lumière du jour du cratère sur les graduations des heures, votre propre quart en arc
+et, au centre, les chiffres avec les lectures.
 
 | | |
 |---|---|
@@ -41,8 +50,8 @@ quel, sous GPL.*
 | **Sol de mission et temps-lumière** | `SOL 2041`, le sol que le rover compte lui-même depuis son atterrissage. Derrière une antenne de station sol, `10:50` : le temps de trajet aller de la lumière vers la Terre, en direct, en vraies minutes et secondes. |
 | **Saison** | `JEZERO LS22` : le cratère et Ls, la longitude du soleil vue de Mars. Ls 0 est l'équinoxe de printemps de l'hémisphère nord, 90 l'été, 180 l'automne, 270 l'hiver. La saison des tempêtes de poussière couvre à peu près Ls 180–330. |
 | **Lumière du jour** | Lever et coucher du soleil selon la chaîne de calcul d'Allison & McEwen (2000), l'algorithme derrière l'horloge Mars24 de la NASA. L'orbite de Mars est assez excentrique pour faire osciller son équation du temps de ±50 minutes : aucune arithmétique terrestre ne ferait l'affaire. Désactivé par défaut, sous `CIEL → NADIR`. |
-| **Liaison directe avec la Terre** | Le bord intérieur de l'anneau des graduations marque les moments où la Terre est à plus de 10° au-dessus du cratère. Pure mécanique céleste, calculée hors ligne. En conjonction solaire, la ligne s'amincit en un trait fin et l'affichage indique `CONJ`. La géométrie tient toujours, mais le soleil est dans le chemin. |
-| **Ligne de relais** | Le bord extérieur marque les passages des orbiteurs au-dessus du cratère, d'après des éphémérides JPL Horizons récupérées toutes les six heures. MRO, Mars Odyssey et TGO sont activés par défaut ; Mars Express peut être ajouté. Quand les tables sont épuisées, le cadran affiche `NO EPHEMERIS` plutôt qu'un ciel vide. |
+| **Liaison directe avec la Terre** | L'anneau le plus extérieur du cadran, au-delà de l'échelle des minutes, s'allume tant que la Terre est à plus de 10° au-dessus du cratère. Pure mécanique céleste, calculée hors ligne. En conjonction solaire, la ligne s'amincit en un trait fin et l'affichage indique `CONJ`. La géométrie tient toujours, mais le soleil est dans le chemin. |
+| **Ligne de relais** | La ligne juste à l'intérieur de l'échelle des minutes marque les passages des orbiteurs au-dessus du cratère, d'après des éphémérides JPL Horizons récupérées toutes les six heures. MRO et TGO sont activés par défaut ; Mars Express peut être ajouté. Quand les tables sont épuisées, le cadran affiche `NO EPHEMERIS` plutôt qu'un ciel vide. |
 | **Mouvement** | Changez de cratère et le cadran fait le tour du sol par le chemin le plus court en 3,2 secondes, une pièce après l'autre comme des engrenages qui rattrapent leur jeu : les aiguilles et l'arc de quart, puis la liaison directe avec la Terre, puis la lumière du jour, puis les passages des relais. L'always-on ne le surprend jamais à mi-course. `CHIFFRES ROULANTS`, désactivé par défaut, fait tourner chaque caractère modifié sur son propre tambour. |
 | **Hérité de MFD-24** | Le minuteur de quart et son arc, l'homme mort avec son SOS et son journal des incidents, l'export du journal par QR ou par son, Zulu, la batterie, l'always-on avec `AUTO`, le démarrage direct. Le tout à l'heure du rover. |
 
@@ -97,10 +106,11 @@ géométrie le permet*. C'est la moitié de la question à laquelle une montre a
 honnêtement et hors ligne. L'autre moitié vit dans la planification de mission, change chaque jour
 et n'est publiée sous aucune forme à laquelle un cadran pourrait se fier.
 
-**Pourquoi ces quatre orbiteurs.** MRO, Odyssey et TGO assurent l'essentiel du trafic de relais
-depuis la surface. Mars Express relaie aussi, moins souvent ; il est donc proposé mais laissé
-désactivé. MAVEN n'est pas dans la liste : le contact a été perdu le 6 décembre 2025, et le JPL ne
-publie plus de trajectoire pour lui après mars 2026.
+**Pourquoi ces trois orbiteurs.** MRO et TGO assurent l'essentiel du trafic de relais depuis la
+surface. Mars Express relaie aussi, moins souvent ; il est donc proposé mais laissé désactivé. Deux
+ne sont plus dans la liste. Mars Odyssey, à court d'ergols, a été éteint le 7 décembre 2026 après
+vingt-cinq ans, et le JPL ne publie plus de trajectoire pour lui après ce jour. Le contact avec
+MAVEN a été perdu le 6 décembre 2025 ; sa trajectoire publiée s'arrête en mars 2026.
 
 Ce qui manque délibérément au cadran : la météo, l'accrochage de site, les marques solaire et
 lunaire, et les lignes d'unités. Un rover n'a pas de METAR, la Lune de la Terre n'est pas dans son
@@ -120,7 +130,7 @@ réduites à ce dont Mars se sert.
 - **Quart** et **Homme mort** : exactement comme sur MFD-24.
 - **Site** : `JEZERO` (Perseverance) ou `GALE` (Curiosity).
 - **Relevés** : ce que montre chaque lecture de part et d'autre du moyeu.
-- **Ciel** : `NADIR`, puis un interrupteur par orbiteur : `MRO`, `ODYSSEY`, `TGO`, `MARS EXPRESS`.
+- **Ciel** : `NADIR`, puis un interrupteur par orbiteur : `MRO`, `TGO`, `MARS EXPRESS`.
 - **Affichage** : couleur lumineuse, haut du cadran, marque de minuit, always-on, `CHIFFRES ROULANTS`.
 - **À propos** : version, le contrôle des versions, le dépôt en QR code, `AIDE`.
 
@@ -129,25 +139,38 @@ réduites à ce dont Mars se sert.
 
 ## Installation
 
-Téléchargez `app-mars-release.apk` depuis la
-[dernière version](https://github.com/amorroma1/mfd-24-mars/releases/latest) et installez-le en
-sideload via ADB, exactement comme le cadran terrestre :
+Wear OS n'a pas d'écran de sideload : l'APK passe donc par ADB. Avec les options pour les
+développeurs et le débogage sans fil activés dans les réglages de la montre :
 
-```
-adb connect 192.168.1.50:41234
-adb install -r app-mars-release.apk
-```
+1. Téléchargez `app-mars-release.apk` depuis la [dernière version](https://github.com/amorroma1/mfd-24-mars/releases/latest). Son SHA-256 figure dans
+   les notes de version.
+2. Appairez une fois avec le port et le code que la montre affiche, puis connectez-vous sur son
+   second port et installez :
 
-Puis choisissez MFD-24-Mars dans le sélecteur de cadrans de la montre. Il a son propre paquet,
-`com.avdesign.mfd24.mars`, et se place donc à côté de MFD-24 sans que l'un touche aux réglages ou
-au quart de l'autre. Le [guide d'installation](INSTALL.fr.md) parcourt chaque voie, téléphone seul
-compris ; lisez `app-mars-release.apk` partout où il écrit `app-earth-release.apk`.
+   ```
+   adb pair 192.168.1.50:37000 123456
+   adb connect 192.168.1.50:41234
+   adb install -r app-mars-release.apk
+   ```
+
+3. Appuyez longuement sur le cadran actuel et choisissez MFD-24-Mars.
+
+Pas d'ordinateur ? Le [guide d'installation](INSTALL.fr.md) décrit une voie avec le téléphone seul,
+et un tableau de ce qui tourne mal et pourquoi.
+
+Le cadran a son propre paquet, `com.avdesign.mfd24.mars`, et se place donc à côté de MFD-24 sans
+que l'un touche aux réglages ou au quart de l'autre.
 
 **Réseau.** La ligne de relais a besoin du service JPL Horizons, `ssd.jpl.nasa.gov`, toutes les six
 heures. Tout le reste, liaison directe avec la Terre comprise, est calculé sur la montre. Le
 certificat du JPL remonte à une racine plus récente que le magasin de confiance de l'API 30 :
 l'application embarque donc cette seule racine publique, reconnue pour ce seul hôte et rien
 d'autre.
+
+**Permissions.** Rien n'est demandé à l'installation. Les lectures du pouls et des pas demandent
+leur permission de capteur quand on les choisit. L'APK déclare aussi la localisation, parce qu'il
+est construit depuis l'arbre du cadran terrestre ; mais le cadran martien n'a aucun écran qui la
+demande, elle n'est donc jamais accordée.
 
 ## Compilation
 
@@ -157,7 +180,7 @@ cd mfd-24-mars
 ./gradlew :app:assembleMarsDebug
 ```
 
-JDK 17+ et le SDK Android. 327 tests JVM : `./gradlew :app:testMarsDebugUnitTest`. Le même arbre
+JDK 17+ et le SDK Android. 329 tests JVM : `./gradlew :app:testMarsDebugUnitTest`. Le même arbre
 compile le cadran terrestre avec `assembleEarthDebug`.
 
 ## Comment il a été construit

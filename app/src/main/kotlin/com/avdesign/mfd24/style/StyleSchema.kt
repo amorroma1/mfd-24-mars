@@ -42,17 +42,17 @@ object StyleSchema {
     val SENSOR_RIGHT: UserStyleSetting.Id = UserStyleSetting.Id("sensor_right")
     val ROVER: UserStyleSetting.Id = UserStyleSetting.Id("rover")
     val RELAY_MRO: UserStyleSetting.Id = UserStyleSetting.Id("relay_mro")
-    val RELAY_ODYSSEY: UserStyleSetting.Id = UserStyleSetting.Id("relay_odyssey")
     val RELAY_MEX: UserStyleSetting.Id = UserStyleSetting.Id("relay_mex")
     val RELAY_TGO: UserStyleSetting.Id = UserStyleSetting.Id("relay_tgo")
 
     /**
-     * Satellite order for the relay bitmask: MRO, Odyssey, Mars Express, TGO. Mars Express took
-     * MAVEN's place: MAVEN fell silent on 6 December 2025 and NASA ended the mission on 3 June
-     * 2026, so Horizons holds no trajectory for it past 1 March 2026.
+     * Satellite order for the relay bitmask: MRO, Mars Express, TGO. Two missions have left the
+     * list. MAVEN fell silent on 6 December 2025 and NASA ended the mission on 3 June 2026, so
+     * Horizons holds no trajectory for it past 1 March 2026. Mars Odyssey ran out of propellant
+     * and was shut down on 7 December 2026, after twenty-five years; its trajectory ends that day.
      */
     val RELAY_SETTINGS: List<UserStyleSetting.Id> =
-        listOf(RELAY_MRO, RELAY_ODYSSEY, RELAY_MEX, RELAY_TGO)
+        listOf(RELAY_MRO, RELAY_MEX, RELAY_TGO)
 
     const val TEMP_CELSIUS: String = "c"
     const val TEMP_FAHRENHEIT: String = "f"
@@ -92,7 +92,7 @@ object StyleSchema {
     }
 
     /**
-     * On for the three orbiters the NASA rovers actually relay through; off for Mars Express,
+     * On for the two orbiters the NASA rovers actually relay through; off for Mars Express,
      * which does so only now and then. The line draws passes, not scheduled sessions, so an
      * orbiter that rarely carries the rover's data would mostly draw passes that carry nothing.
      */
@@ -177,7 +177,6 @@ object StyleSchema {
             LUNAR_MARK.takeUnless { mars },
             WEATHER.takeUnless { mars },
             RELAY_MRO.takeIf { mars },
-            RELAY_ODYSSEY.takeIf { mars },
             RELAY_MEX.takeIf { mars },
             RELAY_TGO.takeIf { mars },
             VIGILANCE,
@@ -206,7 +205,6 @@ object StyleSchema {
         LUNAR_MARK -> lunarMarkSetting(res)
         WEATHER -> weatherSetting(res)
         RELAY_MRO -> relaySetting(res, RELAY_MRO, R.string.style_relay_mro_name)
-        RELAY_ODYSSEY -> relaySetting(res, RELAY_ODYSSEY, R.string.style_relay_odyssey_name)
         RELAY_MEX -> relaySetting(res, RELAY_MEX, R.string.style_relay_mex_name)
         RELAY_TGO -> relaySetting(res, RELAY_TGO, R.string.style_relay_tgo_name)
         VIGILANCE -> vigilanceSetting(res)

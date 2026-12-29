@@ -177,8 +177,8 @@ android {
             applicationIdSuffix = ".mars"
             // An independent version line: the platform compares versionCode per package, so
             // the Mars face does not inherit Earth's history.
-            versionCode = 6
-            versionName = "0.2.1"
+            versionCode = 7
+            versionName = "0.2.2"
             buildConfigField("String", "WORLD", "\"mars\"")
             // Its own repository: the updater, the repository QR and the User-Agent all read this.
             buildConfigField("String", "UPDATE_REPO", "\"amorroma1/mfd-24-mars\"")

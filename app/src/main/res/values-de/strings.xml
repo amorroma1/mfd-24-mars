@@ -236,7 +236,6 @@
     <string name="rover_perseverance_sr">Krater Jezero, Perseverance</string>
     <string name="rover_curiosity_sr">Krater Gale, Curiosity</string>
     <string name="style_relay_mro_name">MRO-Relais</string>
-    <string name="style_relay_odyssey_name">Odyssey-Relais</string>
     <string name="style_relay_mex_name">Mars-Express-Relais</string>
     <string name="style_relay_tgo_name">TGO-Relais</string>
     <string name="style_relay_desc">Zählt zur Linie der Relaisfenster</string>

@@ -193,9 +193,6 @@ private fun ConfigScreen(
     var relayMro by rememberOption(
         session, StyleSchema.RELAY_MRO, StyleSchema.relayDefault(StyleSchema.RELAY_MRO)
     )
-    var relayOdyssey by rememberOption(
-        session, StyleSchema.RELAY_ODYSSEY, StyleSchema.relayDefault(StyleSchema.RELAY_ODYSSEY)
-    )
     var relayMex by rememberOption(
         session, StyleSchema.RELAY_MEX, StyleSchema.relayDefault(StyleSchema.RELAY_MEX)
     )
@@ -1006,17 +1003,6 @@ private fun ConfigScreen(
                         onSelect = { id ->
                             session.select(StyleSchema.RELAY_MRO, id)
                             relayMro = id
-                        },
-                    )
-                }
-                item {
-                    SegmentedSetting(
-                        label = stringResource(R.string.editor_label_odyssey),
-                        options = RELAY_OPTIONS,
-                        selectedId = relayOdyssey,
-                        onSelect = { id ->
-                            session.select(StyleSchema.RELAY_ODYSSEY, id)
-                            relayOdyssey = id
                         },
                     )
                 }

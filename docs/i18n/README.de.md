@@ -14,7 +14,7 @@ Es ist eine eigene App, die sich **neben** [MFD-24](https://github.com/amorroma1
 Erd-Zifferblatt, installiert, aus demselben Quellbaum. Wach-Timer, Totmannschalter und Logbuch
 kommen unverändert mit und laufen in der Zeit des Rovers.
 
-| Jezero-Krater, Sol 2041, Morgen |
+| Jezero-Krater, Sol 2082, kurz nach Mitternacht, Wache läuft |
 |---|
 | ![](../screenshots/mars.png) |
 
@@ -22,18 +22,27 @@ kommen unverändert mit und laufen in der Zeit des Rovers.
 Ortssonnenzeit** (Local Mean Solar Time). Ein Sol dauert 24 h 39 m 35 s, und die Skala dehnt sich
 mit. Das schattierte Band ist das Tageslicht des Sols. Die Zeigerspitze ist der Ort der Sonne auf
 ihrem Tagbogen: Sie tritt beim physischen Sonnenaufgang in das Band ein und verlässt es beim
-physischen Sonnenuntergang, eine eigene Sonnenmarke gibt es also nicht. Die grünen Linien um den
-Strichring sind die Funkfenster.*
+physischen Sonnenuntergang, eine eigene Sonnenmarke gibt es also nicht. Die grünen Linien
+beiderseits der Minutenskala sind die Funkfenster: Der äußerste Ring ist die Erde am Himmel des
+Rovers, die Linie innerhalb der Skala sind die Überflüge der Orbiter. Der rote Bogen ist die laufende Wache.*
 
 **Wear OS 3 und 4 (API 30–33)**, wie das Erd-Zifferblatt. Gebaut und getragen auf einer TicWatch
-Pro 3 Ultra (454 × 454).
+Pro 3 Ultra (454 × 454). **Wear OS 5 und neuer nehmen Zifferblätter dieser Art nicht an**:
+siehe [Kompatibilität](https://github.com/amorroma1/mfd-24/blob/main/docs/i18n/README.de.md#kompatibilität) im README des Erd-Zifferblatts.
 
 *Kein Missionswerkzeug, kein Medizinprodukt, kein Ersatz für zertifizierte Ausrüstung. Geliefert
 wie besehen, unter der GPL.*
 
+**[APK herunterladen →](https://github.com/amorroma1/mfd-24-mars/releases/latest)** · **[Installationsanleitung →](INSTALL.de.md)**
+
 ---
 
 ## Das bekommen Sie
+
+**Das Zifferblatt liest sich von außen nach innen, von der Erde zu Ihnen.** Der äußere Ring ist
+die Erde am Himmel des Rovers; dann die Minutenskala, die Überflüge der Orbiter, das Tageslicht des
+Kraters über den Stundenstrichen, Ihre eigene Wache als Bogen und in der Mitte die Ziffern mit den
+Anzeigen.
 
 | | |
 |---|---|
@@ -42,8 +51,8 @@ wie besehen, unter der GPL.*
 | **Missions-Sol und Lichtlaufzeit** | `SOL 2041`, der Sol, den der Rover selbst seit seiner Landung zählt. Hinter einer Bodenstationsantenne `10:50`: die einfache Lichtlaufzeit zur Erde, live, in echten Minuten und Sekunden. |
 | **Jahreszeit** | `JEZERO LS22`: der Krater und Ls, die vom Mars aus gesehene Länge der Sonne. Ls 0 ist die Frühlings-Tagundnachtgleiche des Nordens, 90 Sommer, 180 Herbst, 270 Winter. Die Staubsturmsaison reicht ungefähr von Ls 180 bis 330. |
 | **Tageslicht** | Sonnenaufgang und -untergang aus der Rechenkette von Allison & McEwen (2000), dem Algorithmus hinter NASAs Mars24-Uhr. Die Marsbahn ist exzentrisch genug, um die Zeitgleichung um ±50 Minuten schwingen zu lassen, irdische Arithmetik würde also nicht reichen. Standardmäßig aus, unter `HIMMEL → NADIR`. |
-| **Direktverbindung zur Erde** | Die Innenkante des Strichrings markiert, wann die Erde am Krater höher als 10° steht. Reine Himmelsmechanik, offline berechnet. In der Sonnenkonjunktion wird die Linie haarfein, und die Anzeige zeigt `CONJ`. Die Geometrie gilt weiterhin, aber die Sonne steht im Weg. |
-| **Relaislinie** | Die Außenkante markiert die Überflüge der Orbiter über den Krater, aus JPL-Horizons-Ephemeriden, die alle sechs Stunden abgerufen werden. MRO, Mars Odyssey und TGO sind standardmäßig an; Mars Express lässt sich zuschalten. Gehen die Tabellen zu Ende, zeigt das Zifferblatt `NO EPHEMERIS` statt eines leeren Himmels. |
+| **Direktverbindung zur Erde** | Der äußerste Ring des Zifferblatts, außerhalb der Minutenskala, leuchtet, solange die Erde am Krater höher als 10° steht. Reine Himmelsmechanik, offline berechnet. In der Sonnenkonjunktion wird die Linie haarfein, und die Anzeige zeigt `CONJ`. Die Geometrie gilt weiterhin, aber die Sonne steht im Weg. |
+| **Relaislinie** | Die Linie direkt innerhalb der Minutenskala markiert die Überflüge der Orbiter über den Krater, aus JPL-Horizons-Ephemeriden, die alle sechs Stunden abgerufen werden. MRO und TGO sind standardmäßig an; Mars Express lässt sich zuschalten. Gehen die Tabellen zu Ende, zeigt das Zifferblatt `NO EPHEMERIS` statt eines leeren Himmels. |
 | **Bewegung** | Ein Kraterwechsel, und das Zifferblatt läuft in 3,2 Sekunden auf dem kurzen Weg um den Sol, ein Teil nach dem anderen wie Zahnräder mit Spiel: Zeiger und Wachbogen, dann die Direktverbindung zur Erde, dann das Tageslicht, dann die Relaisüberflüge. Always-on erwischt es nie auf halbem Weg. `ROLLZIFFERN`, standardmäßig aus, dreht jedes geänderte Zeichen auf einer eigenen Walze um. |
 | **Aus MFD-24** | Der Wach-Timer und sein Bogen, der Totmannschalter mit SOS und Logbuch, das Senden des Logbuchs per QR-Code oder Ton, Zulu, der Akku, Always-on mit `AUTO`, Direct Boot. Alles in der Zeit des Rovers. |
 
@@ -98,10 +107,12 @@ Frage, die eine Uhr am Handgelenk ehrlich und offline beantworten kann. Die ande
 der Missionsplanung, ändert sich täglich und wird in keiner Form veröffentlicht, der ein
 Zifferblatt trauen könnte.
 
-**Warum diese vier Orbiter.** MRO, Odyssey und TGO tragen den Großteil des Relaisverkehrs von der
-Oberfläche. Auch Mars Express leitet weiter, seltener, wird also angeboten, bleibt aber aus. MAVEN
-steht nicht auf der Liste: Der Kontakt ging am 6. Dezember 2025 verloren, und JPL veröffentlicht
-nach März 2026 keine Bahn mehr dafür.
+**Warum diese drei Orbiter.** MRO und TGO tragen den Großteil des Relaisverkehrs von der
+Oberfläche. Auch Mars Express leitet weiter, seltener, wird also angeboten, bleibt aber aus. Zwei
+stehen nicht mehr auf der Liste. Mars Odyssey ging der Treibstoff aus; die Sonde wurde am
+7. Dezember 2026 nach fünfundzwanzig Jahren abgeschaltet, und JPL veröffentlicht nach diesem Tag
+keine Bahn mehr dafür. Der Kontakt zu MAVEN ging am 6. Dezember 2025 verloren; die veröffentlichte
+Bahn endet im März 2026.
 
 Was dem Zifferblatt mit Absicht fehlt: Wetter, die Standortkennung, Sonnen- und Mondmarke und die
 Einheitenzeilen. Ein Rover hat keinen METAR, der Erdmond steht nicht an seinem Himmel, und auf einem
@@ -121,7 +132,7 @@ wie bei MFD-24, beschnitten auf das, was der Mars braucht.
 - **Wache** und **Totmann**: genau wie bei MFD-24.
 - **Standort**: `JEZERO` (Perseverance) oder `GALE` (Curiosity).
 - **Messwerte**: was jeder Slot an der Nabe liest.
-- **Himmel**: `NADIR`, dann ein Schalter pro Orbiter: `MRO`, `ODYSSEY`, `TGO`, `MARS EXPRESS`.
+- **Himmel**: `NADIR`, dann ein Schalter pro Orbiter: `MRO`, `TGO`, `MARS EXPRESS`.
 - **Anzeige**: Leuchtfarbe, Zifferblatt oben, Mitternachtsmarke, Always-on, `ROLLZIFFERN`.
 - **Info**: Version, der Release-Check, das Repository als QR-Code, `HINWEISE`.
 
@@ -130,25 +141,38 @@ wie bei MFD-24, beschnitten auf das, was der Mars braucht.
 
 ## Installation
 
-`app-mars-release.apk` aus dem
-[aktuellen Release](https://github.com/amorroma1/mfd-24-mars/releases/latest) laden und per
-Sideload über ADB installieren, genau wie das Erd-Zifferblatt:
+Wear OS hat keinen Bildschirm für Sideloading, also kommt die APK über ADB auf die Uhr. Mit
+eingeschalteten Entwickleroptionen und WLAN-Debugging in den Einstellungen der Uhr:
 
-```
-adb connect 192.168.1.50:41234
-adb install -r app-mars-release.apk
-```
+1. `app-mars-release.apk` aus dem [aktuellen Release](https://github.com/amorroma1/mfd-24-mars/releases/latest) laden. Der SHA-256 steht in den
+   Release-Notizen.
+2. Einmal mit dem Port und dem Code koppeln, die die Uhr anzeigt, dann über ihren zweiten Port
+   verbinden und installieren:
 
-Dann MFD-24-Mars im Zifferblatt-Wähler der Uhr auswählen. Es hat ein eigenes Paket,
-`com.avdesign.mfd24.mars`, sitzt also neben MFD-24, und keines rührt an die Einstellungen oder die
-Wache des anderen. Die [Installationsanleitung](INSTALL.de.md) geht jeden Weg durch, auch den nur
-mit dem Telefon; überall, wo dort `app-earth-release.apk` steht, `app-mars-release.apk` lesen.
+   ```
+   adb pair 192.168.1.50:37000 123456
+   adb connect 192.168.1.50:41234
+   adb install -r app-mars-release.apk
+   ```
+
+3. Lange auf das aktuelle Zifferblatt drücken und MFD-24-Mars auswählen.
+
+Kein Computer? Die [Installationsanleitung](INSTALL.de.md) kennt einen Weg nur mit dem Telefon und
+eine Tabelle dessen, was schiefgeht und warum.
+
+Das Zifferblatt hat ein eigenes Paket, `com.avdesign.mfd24.mars`, sitzt also neben MFD-24, und
+keines rührt an die Einstellungen oder die Wache des anderen.
 
 **Netzwerk.** Die Relaislinie braucht alle sechs Stunden den Dienst JPL Horizons,
 `ssd.jpl.nasa.gov`. Alles andere, die Direktverbindung zur Erde eingeschlossen, wird auf der Uhr
 berechnet. Das Zertifikat von JPL führt auf eine Wurzel, die jünger ist als der Trust Store von
 API 30, also bringt die App genau diese eine öffentliche Wurzel mit, vertrauenswürdig für genau
 diesen einen Host und sonst nichts.
+
+**Berechtigungen.** Bei der Installation wird nichts angefragt. Die Anzeigen für Puls und
+Schritte fragen nach ihrer Sensorberechtigung, wenn man sie auswählt. Die APK deklariert außerdem
+den Standort, weil sie aus dem Quellbaum des Erd-Zifferblatts gebaut wird; das Mars-Zifferblatt hat
+aber keinen Bildschirm, der danach fragt, also wird er nie erteilt.
 
 ## Bauen
 
@@ -158,7 +182,7 @@ cd mfd-24-mars
 ./gradlew :app:assembleMarsDebug
 ```
 
-JDK 17+ und das Android-SDK. 327 JVM-Tests: `./gradlew :app:testMarsDebugUnitTest`. Derselbe Baum
+JDK 17+ und das Android-SDK. 329 JVM-Tests: `./gradlew :app:testMarsDebugUnitTest`. Derselbe Baum
 baut mit `assembleEarthDebug` das Erd-Zifferblatt.
 
 ## Wie es entstanden ist
